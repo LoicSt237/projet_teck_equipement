@@ -33,7 +33,7 @@ const boundaryOverrides = modules.map((current) => ({
 }));
 
 export default tseslint.config(
-  { ignores: [".claude/**", ".impeccable/**", "openspec/**", "dist/**", "node_modules/**", "coverage/**", "tests/postman/**/*.json"] },
+  { ignores: [".claude/**", ".impeccable/**", "openspec/**", "frontend/**", "dist/**", "node_modules/**", "coverage/**", "tests/postman/**/*.json"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -81,3 +81,36 @@ jobs:
       # Une seule requête ou assertion en échec fait échouer ce pas, donc le workflow, donc bloque le déploiement.
       - name: Tests d'API (Newman)
         run: npm run test:api
+
+  # Frontend : indépendant du backend (aucune base de données requise).
+  frontend:
+    name: Frontend — lint, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Vérification des types
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Compilation
+        run: npm run build

@@ -1,0 +1,102 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./tokens.css";
+
+/*
+ * Police de secours aux métriques d'Inter (calée sur Arial) : limite le saut de mise en page quand Inter arrive.
+ * Valeurs courantes pour Inter/Arial ; à contrôler visuellement dans un navigateur.
+ */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.64%;
+  ascent-override: 89.79%;
+  descent-override: 22.36%;
+  line-gap-override: 0%;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Retours à la ligne : titres équilibrés, paragraphes sans mot orphelin en fin de ligne. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-text antialiased;
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Focus clavier visible et cohérent sur tous les éléments interactifs. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-focus-ring));
+    outline-offset: 2px;
+  }
+
+  /* Les champs de saisie font 16 px minimum pour éviter le zoom automatique sur iOS. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, var(--text-body-size));
+  }
+}
+
+/* Réduction des animations demandée par l'utilisateur : plus de déplacement ni de mise à l'échelle,
+   les changements d'état restent instantanés. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Mise en page et mouvement réutilisables
+ * ---------------------------------------------------------------------------------------------------------------- */
+@layer components {
+  /* Conteneur de page : marges 16 / 24 / 32 px (jetons --page-margin), largeur maximale confortable. */
+  .page-container {
+    @apply mx-auto w-full max-w-[90rem] px-page;
+  }
+
+  /* Grille adaptative : 4 colonnes (mobile), 8 (tablette ≥ 640 px), 12 (bureau ≥ 1024 px). */
+  .page-grid {
+    @apply grid grid-cols-4 gap-gutter sm:grid-cols-8 lg:grid-cols-12;
+  }
+
+  /* Entrée en cascade d'une liste : au plus 8 éléments sont animés, les suivants apparaissent directement. */
+  .stagger > * {
+    @apply animate-slide-up;
+  }
+  .stagger > :nth-child(1) { animation-delay: 0ms; }
+  .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .stagger > :nth-child(6) { animation-delay: 200ms; }
+  .stagger > :nth-child(7) { animation-delay: 240ms; }
+  .stagger > :nth-child(8) { animation-delay: 280ms; }
+  .stagger > :nth-child(n + 9) { animation: none; }
+
+  /* Transition de page : fondu court. */
+  .page-enter {
+    @apply animate-fade-in;
+  }
+}

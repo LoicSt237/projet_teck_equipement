@@ -1,0 +1,202 @@
+/*
+ * NB : les thèmes s'appliquent à tout élément portant data-theme (pas seulement :root), ce qui permet d'afficher
+ * un sous-arbre en clair et un autre en sombre côte à côte (catalogue de design).
+ *
+ * Jetons de design d'EquipCore — SOURCE UNIQUE des valeurs visuelles.
+ *
+ * Règles :
+ *  - Les couleurs sont des triplets RVB ("R G B") pour permettre l'opacité Tailwind (bg-primary/20).
+ *  - Les composants n'utilisent que les jetons SÉMANTIQUES (--color-surface, --color-text…).
+ *  - Les deux thèmes réassignent les mêmes noms ; le test tests/contrast.test.ts vérifie les contrastes WCAG.
+ *  - Aucune couleur littérale ailleurs que dans ce fichier (vérifié par scripts/check-no-hardcoded-colors.mjs).
+ */
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Jetons indépendants du thème : typographie, espacement, rayons, mouvement.
+ * ---------------------------------------------------------------------------------------------------------------- */
+:root {
+  /* Familles */
+  /* « Inter Fallback » (index.css) reprend les métriques d'Inter sur Arial : pas de saut de mise en page au chargement. */
+  --font-sans: "Inter Variable", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /*
+   * Échelle typographique par RÔLE (mobile d'abord). Les titres grandissent à partir de 1024 px (voir plus bas).
+   * Écarts voulus entre rôles voisins : au moins 1,2 entre titres, et le poids (600) sépare titre et corps.
+   * Corps à 15 px : interface de travail dense (tableaux, formulaires) ; les champs de saisie restent à 16 px
+   * (anti-zoom iOS). Aucun texte courant sous 14 px ; seuls les identifiants mono descendent à 13 px.
+   */
+  --text-display-size: 2.25rem;
+  --text-display-line: 2.75rem;
+  --text-h1-size: 1.75rem;
+  --text-h1-line: 2.25rem;
+  --text-h2-size: 1.375rem;
+  --text-h2-line: 1.75rem;
+  --text-h3-size: 1.125rem;
+  --text-h3-line: 1.625rem;
+  --text-body-lg-size: 1.125rem;
+  --text-body-lg-line: 1.75rem;
+  --text-body-size: 0.9375rem;
+  --text-body-line: 1.5rem;
+  --text-caption-size: 0.875rem;
+  --text-caption-line: 1.25rem;
+  /* Identifiants du parc (numéros de série, codes d'inventaire) : la signature typographique d'EquipCore. */
+  --text-identifier-size: 0.9375rem;
+  --text-identifier-line: 1.5rem;
+  --text-identifier-lg-size: 1.25rem;
+  --text-identifier-lg-line: 1.75rem;
+  /* Étiquette technique courte (badge d'identifiant, légende de jeton). */
+  --text-label-mono-size: 0.8125rem;
+  --text-label-mono-line: 1.125rem;
+
+  /* Interlettrage du texte courant : légèrement ouvert en sombre, où le texte clair sur fond foncé paraît plus serré. */
+  --tracking-text: 0em;
+
+  /* Rayons : 4 = étiquettes, 8 = boutons/champs, 16 = grands panneaux (cf. DESIGN.md) */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+
+  /* Mouvement : durées et courbes nommées. Seules transform et opacity sont animées. */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1); /* ease-out exponentielle : décisive, sans rebond */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Mise en page : marges latérales du conteneur (mobile / tablette / bureau, cf. grille 4-8-12 colonnes) */
+  --page-margin: 1rem;
+  --page-gutter: 1rem;
+
+  /* Hauteur minimale d'une cible tactile */
+  --touch-target: 2.75rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --page-margin: 1.5rem;
+    --page-gutter: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --text-display-size: 3rem;
+    --text-display-line: 3.5rem;
+    --text-h1-size: 2rem;
+    --text-h1-line: 2.5rem;
+    --text-h2-size: 1.5rem;
+    --text-h2-line: 2rem;
+    --text-identifier-lg-size: 1.5rem;
+    --text-identifier-lg-line: 2rem;
+    --page-margin: 2rem;
+    --page-gutter: 1.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Thème CLAIR
+ * ---------------------------------------------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-background: 246 247 249; /* fond de page */
+  --color-surface: 255 255 255; /* cartes, panneaux */
+  --color-surface-raised: 255 255 255; /* modales, menus (l'ombre porte la profondeur) */
+  --color-surface-sunken: 238 240 244; /* champs, zones en creux, bandes de tableau */
+
+  /* Contours */
+  --color-border: 221 225 232; /* séparateurs décoratifs */
+  --color-border-strong: 124 132 150; /* contour de champ / contrôle (≥ 3:1) */
+
+  /* Texte */
+  --color-text: 20 23 31;
+  --color-text-muted: 75 83 101;
+  --color-text-subtle: 99 107 124;
+  --color-text-inverse: 255 255 255;
+
+  /* Action principale */
+  --color-primary: 29 78 216; /* fond des boutons principaux */
+  --color-primary-hover: 30 64 175;
+  --color-on-primary: 255 255 255;
+  --color-primary-text: 29 78 216; /* liens, éléments actifs en texte */
+  --color-primary-soft: 29 78 216; /* utilisé avec opacité pour les fonds actifs */
+
+  /* Accent discret (indicateurs, micro-interactions) */
+  --color-accent: 14 116 144;
+
+  /* Statuts (texte/icône sur surface) */
+  --color-success: 22 101 52;
+  --color-warning: 146 64 14;
+  --color-danger: 159 18 57;
+  --color-info: 14 95 120;
+
+  /* Focus clavier */
+  --color-focus-ring: 29 78 216;
+
+  /* Séries de graphiques : distinguables entre elles et ≥ 3:1 sur les surfaces */
+  --color-chart-1: 29 78 216;
+  --color-chart-2: 14 116 144;
+  --color-chart-3: 146 64 14;
+  --color-chart-4: 126 34 206;
+  --color-chart-5: 159 18 57;
+
+  /* Élévation : ombres douces */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 16px rgb(15 23 42 / 0.08);
+  --shadow-lg: 0 16px 48px rgb(15 23 42 / 0.16);
+
+  --color-scrim: 15 23 42; /* fond de modale (avec opacité) */
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Thème SOMBRE (« carbone » : profondeur par superposition tonale)
+ * ---------------------------------------------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --tracking-text: 0.01em;
+
+  --color-background: 13 13 13;
+  --color-surface: 26 26 26;
+  --color-surface-raised: 38 38 38;
+  --color-surface-sunken: 20 20 20;
+
+  --color-border: 51 51 51;
+  --color-border-strong: 125 130 145;
+
+  --color-text: 229 226 225;
+  --color-text-muted: 170 174 186;
+  --color-text-subtle: 140 144 158;
+  --color-text-inverse: 13 13 13;
+
+  --color-primary: 37 99 235;
+  --color-primary-hover: 29 78 216;
+  --color-on-primary: 255 255 255;
+  --color-primary-text: 125 168 255;
+  --color-primary-soft: 59 130 246;
+
+  --color-accent: 47 217 244;
+
+  --color-success: 92 203 151;
+  --color-warning: 230 180 80;
+  --color-danger: 242 124 141;
+  --color-info: 60 213 238;
+
+  --color-focus-ring: 125 168 255;
+
+  --color-chart-1: 125 168 255;
+  --color-chart-2: 60 213 238;
+  --color-chart-3: 230 180 80;
+  --color-chart-4: 192 132 252;
+  --color-chart-5: 242 124 141;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 24px 48px rgb(0 0 0 / 0.55);
+
+  --color-scrim: 0 0 0;
+}

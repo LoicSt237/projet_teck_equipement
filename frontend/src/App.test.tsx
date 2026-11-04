@@ -1,0 +1,90 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it } from "vitest";
+import { AppRoutes } from "./app/AppRoutes";
+import { NAV_ITEMS } from "./app/nav";
+import { ToastProvider } from "./components/ui/Toast";
+import { ThemeProvider } from "./theme/ThemeProvider";
+
+function renderAt(path: string) {
+  return render(
+    <ThemeProvider>
+      <ToastProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </ToastProvider>
+    </ThemeProvider>,
+  );
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+});
+
+describe("coque d'application", () => {
+  it("affiche la barre latérale (bureau) ET la barre basse (mobile), l'affichage étant piloté par les points de rupture", () => {
+    renderAt("/");
+    const navs = screen.getAllByRole("navigation", { name: "Navigation principale" });
+    expect(navs).toHaveLength(2);
+    const sidebar = navs.find((n) => n.closest("aside"))!;
+    const bottom = navs.find((n) => !n.closest("aside"))!;
+    expect(sidebar.closest("aside")).toHaveClass("hidden", "lg:flex");
+    expect(bottom).toHaveClass("lg:hidden");
+  });
+
+  it("la barre latérale liste toutes les destinations ; la barre basse en montre 4 + « Plus »", () => {
+    renderAt("/");
+    const navs = screen.getAllByRole("navigation", { name: "Navigation principale" });
+    const sidebar = navs.find((n) => n.closest("aside"))!;
+    const bottom = navs.find((n) => !n.closest("aside"))!;
+    expect(within(sidebar).getAllByRole("link")).toHaveLength(NAV_ITEMS.length);
+    expect(within(bottom).getAllByRole("link")).toHaveLength(NAV_ITEMS.filter((i) => i.primary).length);
+    expect(within(bottom).getByRole("button", { name: /Plus/ })).toBeInTheDocument();
+  });
+
+  it("marque l'entrée de navigation active de la page courante", () => {
+    renderAt("/equipements");
+    const sidebar = screen.getAllByRole("navigation", { name: "Navigation principale" }).find((n) => n.closest("aside"))!;
+    expect(within(sidebar).getByRole("link", { name: "Équipements" })).toHaveAttribute("aria-current", "page");
+    expect(within(sidebar).getByRole("link", { name: "Tableau de bord" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("« Plus » ouvre le tiroir avec les destinations secondaires", async () => {
+    renderAt("/");
+    await userEvent.click(screen.getByRole("button", { name: /Plus/ }));
+    const drawer = screen.getByRole("dialog", { name: "Navigation" });
+    for (const item of NAV_ITEMS.filter((i) => !i.primary)) {
+      expect(within(drawer).getByRole("link", { name: item.label })).toBeInTheDocument();
+    }
+  });
+
+  it("le sélecteur de thème change le thème appliqué et le mémorise", async () => {
+    renderAt("/");
+    // Plusieurs sélecteurs existent (barre haute + tiroir) : on utilise celui de la barre haute.
+    const banner = screen.getByRole("banner");
+    await userEvent.click(within(banner).getByRole("button", { name: "Thème sombre" }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(window.localStorage.getItem("equipcore-theme")).toBe("dark");
+    await userEvent.click(within(banner).getByRole("button", { name: "Thème clair" }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+  });
+
+  it("offre un lien d'évitement vers le contenu", () => {
+    renderAt("/");
+    expect(screen.getByRole("link", { name: "Aller au contenu" })).toHaveAttribute("href", "#contenu");
+  });
+
+  it("une adresse inconnue affiche « Page introuvable » avec un lien de retour", () => {
+    renderAt("/n-importe-quoi");
+    expect(screen.getByRole("heading", { name: "Page introuvable" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Retour au tableau de bord" })).toHaveAttribute("href", "/");
+  });
+});
