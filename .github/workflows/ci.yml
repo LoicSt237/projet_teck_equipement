@@ -1,0 +1,83 @@
+name: CI
+
+# Vérifie chaque push et chaque pull request. Render ne déploie automatiquement (autoDeployTrigger: checksPass)
+# que lorsque ce workflow est vert.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, build, tests unitaires, intégration et Newman
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: teck
+          POSTGRES_PASSWORD: teck
+          POSTGRES_DB: teck_equipement
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U teck -d teck_equipement"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Trois bases distinctes, comme en développement : application, shadow (migrate dev) et test (vidée par les tests).
+      DATABASE_URL: postgresql://teck:teck@localhost:5432/teck_equipement
+      SHADOW_DATABASE_URL: postgresql://teck:teck@localhost:5432/teck_equipement_shadow
+      TEST_DATABASE_URL: postgresql://teck:teck@localhost:5432/teck_equipement_test
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-0123456789
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Créer les bases de test et shadow
+        run: |
+          psql "postgresql://teck:teck@localhost:5432/postgres" -c 'CREATE DATABASE teck_equipement_shadow'
+          psql "postgresql://teck:teck@localhost:5432/postgres" -c 'CREATE DATABASE teck_equipement_test'
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Générer le client Prisma
+        run: npx prisma generate
+
+      - name: Lint (frontières de modules comprises)
+        run: npm run lint
+
+      - name: Vérification des types
+        run: npm run typecheck
+
+      - name: Compilation
+        run: npm run build
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Migrations sur la base de l'application
+        run: npx prisma migrate deploy
+
+      - name: Tests d'intégration
+        run: npm run test:integration
+
+      # Démarre l'API compilée sur la base de test, amorce l'administrateur et exécute TOUTE la collection Postman.
+      # Une seule requête ou assertion en échec fait échouer ce pas, donc le workflow, donc bloque le déploiement.
+      - name: Tests d'API (Newman)
+        run: npm run test:api

@@ -1,0 +1,311 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Énumérations
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  RESPONSABLE
+  AUDITEUR
+  EMPLOYE
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  ASSIGNED
+  IN_MAINTENANCE
+  RETIRED
+  A_COMPLETER
+}
+
+enum EquipmentCondition {
+  FONCTIONNEL
+  NON_FONCTIONNEL
+}
+
+enum AssigneeType {
+  USER
+  DEPARTMENT
+  POSITION
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  RETURNED
+  TRANSFERRED
+}
+
+enum ReturnCondition {
+  GOOD
+  DAMAGED
+  LOST
+}
+
+enum InventoryStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+// ---------------------------------------------------------------------------
+// Utilisateurs et organisation (un seul modèle User : compte + profil)
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique // stocké en minuscules
+  passwordHash String
+  role         Role     @default(EMPLOYE)
+  isActive     Boolean  @default(true)
+  firstName    String
+  lastName     String
+  phone        String?
+  country      String?
+  avatarKey    String? // clé dans FileStorage
+  departmentId String?  @db.Uuid
+  positionId   String?  @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  position   Position?   @relation(fields: [positionId], references: [id], onDelete: SetNull)
+
+  refreshTokens      RefreshToken[]
+  assignmentsMade    Assignment[]   @relation("AssignmentActor")
+  inventoriesCreated Inventory[]
+  transfersFrom      Transfer[]     @relation("TransferFrom")
+  transfersTo        Transfer[]     @relation("TransferTo")
+  returnsRecorded    Return[]
+
+  @@index([role])
+  @@index([isActive])
+  @@index([departmentId])
+  @@index([positionId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique // hachage SHA-256 du jeton opaque
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Department {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  positions Position[]
+  users     User[]
+}
+
+model Position {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  description  String?
+  departmentId String   @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  users      User[]
+
+  @@unique([departmentId, name])
+}
+
+// ---------------------------------------------------------------------------
+// Catalogue
+// ---------------------------------------------------------------------------
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  nameKey     String   @unique // nom en minuscules et sans espaces de bord : unicité insensible à la casse
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  equipments Equipment[]
+}
+
+model Supplier {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  contact   String?
+  email     String?
+  phone     String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  equipments Equipment[]
+}
+
+model Equipment {
+  id               String             @id @default(uuid()) @db.Uuid
+  name             String
+  serialNumber     String             @unique
+  categoryId       String             @db.Uuid
+  supplierId       String?            @db.Uuid
+  brand            String?
+  model            String?
+  barcode          String?
+  location         String?
+  purchaseDate     DateTime?
+  purchasePrice    Decimal?           @db.Decimal(14, 2)
+  warrantyEndDate  DateTime?
+  notes            String?
+  imageKey         String? // clé dans FileStorage
+  status           EquipmentStatus    @default(AVAILABLE)
+  condition        EquipmentCondition @default(FONCTIONNEL)
+  commissionedAt   DateTime?
+  decommissionedAt DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  category Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  assignments    Assignment[]
+  inventoryItems InventoryItem[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([supplierId])
+  @@index([name])
+}
+
+// ---------------------------------------------------------------------------
+// Affectations
+// ---------------------------------------------------------------------------
+
+model Assignment {
+  id                String           @id @default(uuid()) @db.Uuid
+  equipmentId       String           @db.Uuid
+  assigneeType      AssigneeType
+  assigneeId        String           @db.Uuid // polymorphe (USER, DEPARTMENT ou POSITION), sans clé étrangère
+  status            AssignmentStatus @default(ACTIVE)
+  assignedAt        DateTime         @default(now())
+  expectedReturnAt  DateTime?
+  conditionOnAssign String?
+  notes             String?
+  assignedById      String?          @db.Uuid
+  endedAt           DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  equipment  Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  assignedBy User?     @relation("AssignmentActor", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  returnRecord  Return?
+  transfersFrom Transfer[] @relation("TransferFromAssignment")
+  transfersTo   Transfer[] @relation("TransferToAssignment")
+  // L'index unique partiel (equipmentId) WHERE status = 'ACTIVE' est créé par une migration SQL (D7).
+
+  @@index([status])
+  @@index([equipmentId])
+  @@index([assigneeType, assigneeId])
+}
+
+model Transfer {
+  id               String   @id @default(uuid()) @db.Uuid
+  fromAssignmentId String   @db.Uuid
+  toAssignmentId   String   @db.Uuid
+  fromUserId       String?  @db.Uuid
+  toUserId         String   @db.Uuid
+  reason           String?
+  transferredAt    DateTime @default(now())
+
+  fromAssignment Assignment @relation("TransferFromAssignment", fields: [fromAssignmentId], references: [id], onDelete: Restrict)
+  toAssignment   Assignment @relation("TransferToAssignment", fields: [toAssignmentId], references: [id], onDelete: Restrict)
+  fromUser       User?      @relation("TransferFrom", fields: [fromUserId], references: [id], onDelete: SetNull)
+  toUser         User       @relation("TransferTo", fields: [toUserId], references: [id], onDelete: Restrict)
+
+  @@index([fromAssignmentId])
+  @@index([toAssignmentId])
+}
+
+model Return {
+  id           String          @id @default(uuid()) @db.Uuid
+  assignmentId String          @unique @db.Uuid
+  condition    ReturnCondition
+  notes        String?
+  returnedAt   DateTime        @default(now())
+  returnedById String?         @db.Uuid
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  returnedBy User?      @relation(fields: [returnedById], references: [id], onDelete: SetNull)
+}
+
+// ---------------------------------------------------------------------------
+// Inventaires
+// ---------------------------------------------------------------------------
+
+model Inventory {
+  id          String          @id @default(uuid()) @db.Uuid
+  title       String
+  status      InventoryStatus @default(IN_PROGRESS)
+  startedAt   DateTime        @default(now())
+  endedAt     DateTime?
+  createdById String?         @db.Uuid
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  createdBy User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  items     InventoryItem[]
+
+  @@index([status])
+}
+
+model InventoryItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  inventoryId String    @db.Uuid
+  equipmentId String    @db.Uuid
+  found       Boolean   @default(false)
+  note        String?
+  checkedAt   DateTime?
+
+  inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  @@unique([inventoryId, equipmentId])
+  @@index([equipmentId])
+}
+
+// ---------------------------------------------------------------------------
+// Audit (écrit uniquement par le code interne, jamais par l'API)
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  action    String
+  entity    String?
+  entityId  String?
+  actorId   String? // pas de clé étrangère : le journal survit à la suppression d'un utilisateur
+  actorName String?
+  module    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([entity, entityId])
+  @@index([actorId])
+}

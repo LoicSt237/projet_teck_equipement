@@ -1,0 +1,62 @@
+# Blueprint Render : un Web Service Docker et sa base PostgreSQL, créés ensemble depuis ce dépôt.
+# Les secrets marqués `sync: false` sont demandés à la création du Blueprint et ne sont jamais versionnés.
+
+databases:
+  - name: teck-equipement-db
+    databaseName: teck_equipement
+    user: teck
+    plan: free
+
+services:
+  - type: web
+    name: teck-equipement-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    # Le déploiement automatique attend que les vérifications GitHub (CI : lint, tests, Newman) soient vertes.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Base : reliée à la base déclarée ci-dessus. Les migrations Prisma s'appliquent au démarrage (scripts/start.sh).
+      - key: DATABASE_URL
+        fromDatabase:
+          name: teck-equipement-db
+          property: connectionString
+
+      # Secret de signature des jetons : généré par Render, jamais codé en dur.
+      - key: JWT_SECRET
+        generateValue: true
+
+      # Origine exacte du frontend (ex. https://mon-app.vercel.app). `*` est refusé en production.
+      - key: CORS_ORIGIN
+        sync: false
+
+      # Render place l'API derrière un proxy : un saut de confiance pour lire l'IP réelle du client (limitation de débit).
+      - key: TRUST_PROXY
+        value: "1"
+
+      # Disque éphémère : les fichiers téléversés vont dans un stockage objet compatible S3 (voir docs/stockage.md).
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+
+      # Premier administrateur : lus par `npm run db:bootstrap:prod` (à lancer une fois depuis le shell Render).
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

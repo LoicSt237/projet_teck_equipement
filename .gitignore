@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+uploads/
+*.log
+coverage/
+uploads-test/
+
+# Outillage local et fichiers de crash
+.claude/
+.impeccable/
+*.stackdump
