@@ -50,6 +50,20 @@ describe("coque d'application", () => {
     expect(within(bottom).getByRole("button", { name: /Plus/ })).toBeInTheDocument();
   });
 
+  it("la barre basse n'abrège pas par une coupure : libellé court « Accueil », aucun libellé tronqué, césure en dernier recours", () => {
+    renderAt("/");
+    const bottom = screen.getAllByRole("navigation", { name: "Navigation principale" }).find((n) => !n.closest("aside"))!;
+    const links = within(bottom).getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual(["Accueil", "Équipements", "Affectations", "Inventaires"]);
+    for (const link of links) {
+      const label = link.querySelector("span")!;
+      expect(label.className).not.toMatch(/truncate/);
+      expect(label).toHaveAttribute("lang", "fr");
+    }
+    // Le bouton « Plus » a une colonne plus étroite : les 4 destinations se partagent la largeur restante.
+    expect(within(bottom).getByRole("list").className).toMatch(/grid-cols-\[repeat\(4,minmax\(0,1fr\)\)_2\.75rem\]/);
+  });
+
   it("marque l'entrée de navigation active de la page courante", () => {
     renderAt("/equipements");
     const sidebar = screen.getAllByRole("navigation", { name: "Navigation principale" }).find((n) => n.closest("aside"))!;

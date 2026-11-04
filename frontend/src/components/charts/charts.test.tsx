@@ -43,6 +43,15 @@ describe("DonutChart", () => {
     expect(screen.getByText(/10 %/)).toBeInTheDocument();
   });
 
+  it("la légende passe sous l'anneau et ne coupe jamais un libellé (« En maintenance » reste lisible dans une colonne étroite)", () => {
+    const { container } = render(<DonutChart data={data} centerLabel="équipements" />);
+    expect(container.firstElementChild).toHaveClass("flex-col");
+    expect(container.firstElementChild!.className).not.toMatch(/sm:flex-row/);
+    const label = screen.getByText("En maintenance");
+    expect(label.className).not.toMatch(/truncate/);
+    expect(label).toHaveClass("break-words");
+  });
+
   it("total à zéro : pas de segment ni de division par zéro", () => {
     const { container } = render(<DonutChart data={[{ label: "Vide", value: 0 }]} centerLabel="équipements" />);
     expect(container.textContent).not.toMatch(/NaN|Infinity/);

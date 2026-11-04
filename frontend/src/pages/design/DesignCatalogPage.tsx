@@ -136,9 +136,9 @@ export default function DesignCatalogPage() {
           </div>
         </header>
 
-        <div className="xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10">
+        <div className="2xl:grid 2xl:grid-cols-[13rem_minmax(0,1fr)] 2xl:gap-10">
           <CatalogNav groups={CATALOG_GROUPS} />
-          <div className="flex min-w-0 flex-col gap-16 pt-8 xl:pt-0">
+          <div className="flex min-w-0 flex-col gap-16 pt-8 2xl:pt-0">
             <CatalogGroup def={CATALOG_GROUPS[0]}>
               <CatalogSection def={S.couleurs}>
                 <p className="max-w-prose text-body text-text-muted">

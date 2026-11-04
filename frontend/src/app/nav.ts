@@ -18,10 +18,12 @@ export interface NavItem {
   icon: LucideIcon;
   /** Affichée dans la barre basse mobile (les autres vont dans le tiroir « Plus »). */
   primary?: boolean;
+  /** Libellé de la barre basse, quand le libellé complet ne tient pas sur ~75 px. */
+  shortLabel?: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: "/", label: "Tableau de bord", icon: LayoutDashboard, primary: true },
+  { to: "/", label: "Tableau de bord", shortLabel: "Accueil", icon: LayoutDashboard, primary: true },
   { to: "/equipements", label: "Équipements", icon: Boxes, primary: true },
   { to: "/affectations", label: "Affectations", icon: ArrowLeftRight, primary: true },
   { to: "/inventaires", label: "Inventaires", icon: ClipboardList, primary: true },

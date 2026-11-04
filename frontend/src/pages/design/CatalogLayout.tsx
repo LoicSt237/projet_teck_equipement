@@ -33,7 +33,7 @@ export function CatalogSection({
     <section
       id={def.id}
       aria-labelledby={`${def.id}-titre`}
-      className="flex scroll-mt-32 flex-col gap-4 xl:scroll-mt-20"
+      className="flex scroll-mt-32 flex-col gap-4 2xl:scroll-mt-20"
     >
       <h3 id={`${def.id}-titre`} className="text-h3 text-text">
         {def.title}
@@ -106,28 +106,29 @@ function useActiveSection(ids: string[]): string | null {
 }
 
 /**
- * Sommaire : colonne collante à gauche dès 1280 px (la barre latérale de l'application laisse ~700 px de contenu à
- * 1024 px, une colonne de plus l'écraserait), barre de pastilles défilante et collante en dessous.
+ * Sommaire : colonne collante à gauche dès 1536 px, barre de pastilles défilante et collante en dessous. La barre
+ * latérale de l'application (256 px) plus cette colonne (~248 px) ne laissent ~960 px de contenu qu'à partir de 1536 px ;
+ * en dessous, la colonne écraserait le tableau (mesuré : ~712 px à 1280 px).
  */
 export function CatalogNav({ groups }: { groups: CatalogGroupDef[] }) {
   const active = useActiveSection(groups.flatMap((g) => g.sections.map((s) => s.id)));
   return (
     <nav
       aria-label="Sections du catalogue"
-      className="sticky top-14 z-10 -mx-page overflow-x-auto border-b border-border bg-background px-page py-2 xl:top-20 xl:mx-0 xl:self-start xl:overflow-visible xl:border-b-0 xl:px-0 xl:py-0"
+      className="sticky top-14 z-10 -mx-page overflow-x-auto border-b border-border bg-background px-page py-2 2xl:top-20 2xl:mx-0 2xl:self-start 2xl:overflow-visible 2xl:border-b-0 2xl:px-0 2xl:py-0"
     >
-      <ul className="flex gap-6 xl:flex-col xl:gap-6">
+      <ul className="flex gap-6 2xl:flex-col 2xl:gap-6">
         {groups.map((group) => (
-          <li key={group.id} className="flex items-center gap-2 xl:flex-col xl:items-stretch xl:gap-1">
-            <span className="shrink-0 text-caption font-semibold text-text max-xl:hidden">{group.label}</span>
-            <ul className="flex gap-1 xl:flex-col">
+          <li key={group.id} className="flex items-center gap-2 2xl:flex-col 2xl:items-stretch 2xl:gap-1">
+            <span className="shrink-0 text-caption font-semibold text-text max-2xl:hidden">{group.label}</span>
+            <ul className="flex gap-1 2xl:flex-col">
               {group.sections.map((s) => (
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
                     aria-current={active === s.id ? "location" : undefined}
                     className={cn(
-                      "flex min-h-touch items-center whitespace-nowrap rounded-md px-3 text-body transition-colors duration-fast ease-standard xl:min-h-9 xl:px-2",
+                      "flex min-h-touch items-center whitespace-nowrap rounded-md px-3 text-body transition-colors duration-fast ease-standard 2xl:min-h-9 2xl:px-2",
                       active === s.id
                         ? "bg-primary-soft/12 font-medium text-primary-text"
                         : "text-text-muted hover:bg-surface-sunken hover:text-text",

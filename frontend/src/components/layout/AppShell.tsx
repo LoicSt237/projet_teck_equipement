@@ -50,21 +50,23 @@ function BottomNav() {
         aria-label="Navigation principale"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="grid grid-cols-5">
-          {primary.map(({ to, label, icon: Icon }) => (
+        <ul className="grid grid-cols-[repeat(4,minmax(0,1fr))_2.75rem]">
+          {primary.map(({ to, label, shortLabel, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 end={to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[0.75rem] font-medium transition-colors duration-fast",
+                    "flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-[0.75rem] font-medium transition-colors duration-fast",
                     isActive ? "text-primary-text" : "text-text-muted",
                   )
                 }
               >
                 <Icon className="size-5" aria-hidden="true" />
-                <span className="max-w-full truncate">{label}</span>
+                <span lang="fr" className="max-w-full text-center leading-tight [hyphens:auto]">
+                  {shortLabel ?? label}
+                </span>
               </NavLink>
             </li>
           ))}
@@ -72,7 +74,7 @@ function BottomNav() {
             <button
               type="button"
               onClick={() => setMoreOpen(true)}
-              className="flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 text-[0.75rem] font-medium text-text-muted"
+              className="flex min-h-16 w-full flex-col items-center justify-center gap-1 px-0.5 text-[0.75rem] font-medium text-text-muted"
             >
               <Ellipsis className="size-5" aria-hidden="true" />
               Plus

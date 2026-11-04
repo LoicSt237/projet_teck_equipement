@@ -76,6 +76,16 @@ describe("catalogue de design (/design)", () => {
       }
     });
 
+    it("le sommaire ne passe en colonne qu'à partir de 1536 px : à 1280 px il écraserait le tableau (~712 px de contenu)", () => {
+      renderCatalog();
+      const nav = screen.getByRole("navigation", { name: "Sections du catalogue" });
+      expect(nav).toHaveClass("2xl:self-start");
+      expect(nav.className).not.toMatch(/(^|\s)xl:/);
+      const grid = nav.parentElement!;
+      expect(grid).toHaveClass("2xl:grid");
+      expect(grid.className).not.toMatch(/(^|\s)xl:grid/);
+    });
+
     it("le sommaire précède le contenu dans l'ordre du DOM (focus et lecture alignés sur l'ordre visuel)", () => {
       renderCatalog();
       const nav = screen.getByRole("navigation", { name: "Sections du catalogue" });

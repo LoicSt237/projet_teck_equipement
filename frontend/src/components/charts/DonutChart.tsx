@@ -15,7 +15,7 @@ export function DonutChart({ data, centerLabel }: { data: DonutDatum[]; centerLa
   const description = data.map((d) => `${d.label} : ${d.value}`).join(", ");
 
   return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row">
+    <div className="flex flex-col items-center gap-6">
       <div className="relative size-40 shrink-0">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={`Répartition — ${description}`}>
           <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="12" className="stroke-surface-sunken" />
@@ -49,7 +49,7 @@ export function DonutChart({ data, centerLabel }: { data: DonutDatum[]; centerLa
           <li key={d.label} className="flex items-center justify-between gap-3 text-body">
             <span className="flex min-w-0 items-center gap-2">
               <span aria-hidden="true" className={`size-3 shrink-0 rounded-sm ${seriesAt(i).fill}`} />
-              <span className="truncate text-text">{d.label}</span>
+              <span className="min-w-0 break-words text-text">{d.label}</span>
             </span>
             <span className="tabular-nums text-text-muted">
               {d.value.toLocaleString("fr-FR")}

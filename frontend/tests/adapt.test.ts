@@ -28,6 +28,12 @@ describe("cibles tactiles", () => {
   });
 });
 
+describe("seuils de mise en page", () => {
+  it("définit le palier 2xl (1536 px) utilisé par le sommaire du catalogue", () => {
+    expect(config).toMatch(/"2xl":\s*"1536px"/);
+  });
+});
+
 describe("adaptation tactile et mode de saisie", () => {
   it("le survol n'est appliqué qu'aux appareils qui savent survoler (pas de survol collé au toucher)", () => {
     expect(config).toMatch(/hoverOnlyWhenSupported:\s*true/);
