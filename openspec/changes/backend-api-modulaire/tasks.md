@@ -70,7 +70,7 @@
 
 - [ ] 10.1 Écrire le `Dockerfile` multi-étapes et le script de démarrage (`prisma migrate deploy` puis serveur) ; vérifier que l'image se construit et démarre localement avec `/health` à 200
 - [x] 10.2 Implémenter le `FileStorage` objet compatible S3 et sa configuration par variables ; test d'intégration avec un émulateur ou un double, et documentation de la configuration
-- [ ] 10.3 Écrire le workflow GitHub Actions (lint, build, tests unitaires, PostgreSQL de service, migrations, amorçage, Newman) ; vérifier qu'une requête Postman volontairement cassée fait échouer le workflow
+- [x] 10.3 Écrire le workflow GitHub Actions (lint, build, tests unitaires, PostgreSQL de service, migrations, amorçage, Newman) ; vérifier qu'une requête Postman volontairement cassée fait échouer le workflow
 - [ ] 10.4 Écrire `render.yaml` (Web Service Docker et base PostgreSQL Render, `DATABASE_URL` issue de la base, `JWT_SECRET` généré, `CORS_ORIGIN`, `trust proxy`, `autoDeploy` conditionné aux checks) ; vérifier le Blueprint en le validant dans Render
 - [ ] 10.5 Déployer sur Render via le Blueprint, exécuter l'amorçage du premier administrateur et lancer la collection Postman contre l'URL publique ; vérifier que tous les dossiers passent et que le redémarrage conserve une image téléversée
 - [ ] 10.6 Documenter le déploiement et l'exploitation dans `docs/deploiement.md` (Blueprint Render, variables, amorçage, limites du plan gratuit) et vérifier que les étapes documentées reproduisent le déploiement

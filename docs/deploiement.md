@@ -32,6 +32,31 @@ GitHub ──push──▶ CI (lint, types, build, tests unitaires, intégration
 7. **Autoriser le frontend** : `CORS_ORIGIN` doit valoir l'URL exacte du frontend (ex. `https://mon-app.vercel.app`).
    `*` est refusé en production.
 
+### 2 bis. Mise en ligne manuelle (sans Blueprint)
+
+À utiliser si Render exige une carte bancaire pour créer un Blueprint. On crée alors les deux ressources à la main.
+
+1. **Base** : *New ▸ PostgreSQL*, nom `teck-equipement-db`, région `Frankfurt`, plan *Free*. Une fois créée, copier
+   l'**Internal Database URL** (la base et le service doivent être dans la même région).
+2. **Service** : *New ▸ Web Service*, choisir le dépôt, branche `main`. Render détecte le `Dockerfile` (runtime *Docker*).
+   Région `Frankfurt`, plan *Free*, *Health Check Path* : `/health`.
+   *Auto-Deploy* : choisir « After CI checks pass ».
+3. **Variables d'environnement** du service :
+
+   | Clé | Valeur |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `DATABASE_URL` | l'Internal Database URL de l'étape 1 |
+   | `JWT_SECRET` | une longue chaîne aléatoire (≥ 16 caractères), par exemple `openssl rand -hex 32` |
+   | `CORS_ORIGIN` | l'URL exacte du frontend (jamais `*`) |
+   | `TRUST_PROXY` | `1` |
+   | `PUBLIC_BASE_URL` | l'URL publique du service, ex. `https://teck-equipement-api.onrender.com` |
+   | `STORAGE_DRIVER` | `s3` avec les variables `S3_*` du §3, **ou** `local` pour une démonstration (images perdues à chaque redémarrage) |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | pour le premier administrateur (§4) |
+
+4. Valider : Render construit l'image, applique les migrations puis le déploiement est réussi quand `/health` répond `200`.
+5. Créer le premier administrateur (§4).
+
 ## 3. Variables d'environnement
 
 | Variable | Origine | Rôle |

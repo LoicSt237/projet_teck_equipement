@@ -4,7 +4,7 @@
 
 - [x] 1.1 Créer `frontend/` (Vite + React 19 + TypeScript, Tailwind 3.4, react-router, lucide-react, polices `@fontsource` Inter et JetBrains Mono) ; vérifier que `npm run build` et `npm run typecheck` réussissent dans `frontend/`
 - [x] 1.2 Configurer Vitest + Testing Library et le lint (`eslint`) ; vérifier qu'un test témoin et `npm run lint` passent
-- [ ] 1.3 Ajouter un job `frontend` au workflow GitHub (lint, typecheck, tests, build) sans toucher au job du backend ; vérifier qu'un push produit un run vert des deux jobs
+- [x] 1.3 Ajouter un job `frontend` au workflow GitHub (lint, typecheck, tests, build) sans toucher au job du backend ; vérifier qu'un push produit un run vert des deux jobs
 
 ## 2. Jetons de design et thèmes
 
