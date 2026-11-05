@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { Alert } from "./Alert";
 import { Button } from "./Button";
+import { PasswordInput } from "./PasswordInput";
 import { Checkbox } from "./Checkbox";
 import { Input } from "./Input";
 import { Select } from "./Select";
@@ -100,6 +102,71 @@ describe("Input : bord rouge conservé au focus", () => {
   it("sans erreur, le focus passe au bord et à l'anneau de focus", () => {
     render(<Input label="Nom" />);
     expect(screen.getByLabelText("Nom")).toHaveClass("focus:border-focus-ring", "focus:ring-focus-ring/40");
+  });
+});
+
+describe("Input : contrôle intégré (trailing)", () => {
+  it("place le contrôle dans le champ et réserve la place du texte pour qu'il ne passe pas dessous", () => {
+    render(<Input label="Code" trailing={<button>Aide</button>} />);
+    expect(screen.getByLabelText("Code")).toHaveClass("pr-14");
+    expect(screen.getByRole("button", { name: "Aide" })).toBeInTheDocument();
+  });
+
+  it("sans contrôle intégré : pas de remplissage supplémentaire", () => {
+    render(<Input label="Code" />);
+    expect(screen.getByLabelText("Code")).not.toHaveClass("pr-14");
+  });
+});
+
+describe("PasswordInput", () => {
+  it("masque par défaut ; le bouton bascule l'affichage et annonce son état", async () => {
+    render(<PasswordInput label="Mot de passe" />);
+    const field = screen.getByLabelText("Mot de passe");
+    expect(field).toHaveAttribute("type", "password");
+    const toggle = screen.getByRole("button", { name: "Afficher le mot de passe" });
+    await userEvent.click(toggle);
+    expect(field).toHaveAttribute("type", "text");
+    expect(screen.getByRole("button", { name: "Masquer le mot de passe" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("le bouton n'est pas un bouton d'envoi (n'envoie pas le formulaire) et garde une cible de 44 px au toucher", async () => {
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <PasswordInput label="Mot de passe" />
+      </form>,
+    );
+    const toggle = screen.getByRole("button", { name: "Afficher le mot de passe" });
+    expect(toggle).toHaveAttribute("type", "button");
+    expect(toggle).toHaveClass("min-h-touch", "min-w-touch");
+    await userEvent.click(toggle);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("transmet l'erreur et l'aide comme un champ ordinaire", () => {
+    render(<PasswordInput label="Mot de passe" error="Trop court." />);
+    expect(screen.getByLabelText("Mot de passe")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("alert")).toHaveTextContent("Trop court.");
+  });
+});
+
+describe("Alert", () => {
+  it("une erreur est annoncée tout de suite (alert), les autres tons poliment (status)", () => {
+    const { rerender } = render(<Alert tone="danger" title="Échec" />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Échec");
+    rerender(<Alert tone="info" title="Info" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Info");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("porte une icône en plus du texte (jamais la couleur seule) et un détail facultatif", () => {
+    const { container } = render(
+      <Alert tone="warning" title="Attention">
+        Détail utile.
+      </Alert>,
+    );
+    expect(container.querySelector("svg")).not.toBeNull();
+    expect(screen.getByText("Détail utile.")).toBeInTheDocument();
   });
 });
 

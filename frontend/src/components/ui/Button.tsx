@@ -28,6 +28,15 @@ const sizes: Record<ButtonSize, string> = {
   lg: "min-h-touch px-6 text-body-lg sm:fine:min-h-12",
 };
 
+/** Classes d'un bouton, pour un lien (<Link>) qui doit en avoir l'apparence et le comportement tactile. */
+export const buttonClasses = (variant: ButtonVariant = "primary", size: ButtonSize = "md") =>
+  cn(
+    "relative inline-flex select-none items-center justify-center gap-2 rounded-md font-medium",
+    "transition-[background-color,opacity,transform] duration-fast ease-standard",
+    variants[variant],
+    sizes[size],
+  );
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "primary", size = "md", loading = false, leadingIcon, disabled, className, children, type = "button", onClick, ...rest },
   ref,

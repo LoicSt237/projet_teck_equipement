@@ -1,22 +1,13 @@
 import { useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { Boxes, Ellipsis, LogOut, User } from "lucide-react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Ellipsis, LogOut, User } from "lucide-react";
 import { NAV_ITEMS, type NavItem } from "../../app/nav";
 import { Drawer } from "../ui/Overlay";
 import { Menu } from "../ui/Menu";
 import { cn } from "../ui/cn";
+import { Brand } from "./Brand";
+import { PreviewBanner } from "./PreviewBanner";
 import { ThemeToggle } from "./ThemeToggle";
-
-function Brand() {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="flex size-8 items-center justify-center rounded-md bg-primary text-on-primary">
-        <Boxes className="size-5" aria-hidden="true" />
-      </span>
-      <span className="text-h3 text-text">EquipCore</span>
-    </div>
-  );
-}
 
 const linkClasses = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -95,6 +86,7 @@ function BottomNav() {
 
 export function AppShell() {
   const location = useLocation();
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-background">
       <a
@@ -127,7 +119,7 @@ export function AppShell() {
               trigger={<User className="size-5" aria-hidden="true" />}
               items={[
                 { label: "Mon profil", onSelect: () => {}, icon: <User className="size-4" aria-hidden="true" /> },
-                { label: "Se déconnecter", onSelect: () => {}, icon: <LogOut className="size-4" aria-hidden="true" />, danger: true },
+                { label: "Se déconnecter", onSelect: () => navigate("/connexion"), icon: <LogOut className="size-4" aria-hidden="true" />, danger: true },
               ]}
             />
           </div>
@@ -135,6 +127,7 @@ export function AppShell() {
 
         {/* key = chemin : le contenu rejoue le fondu à chaque changement de page. */}
         <main id="contenu" key={location.pathname} tabIndex={-1} className="page-enter page-container py-6 pb-24 outline-none lg:pb-10">
+          <PreviewBanner />
           <Outlet />
         </main>
       </div>

@@ -25,13 +25,13 @@
 
 ## 4. Couche de données fictives
 
-- [ ] 4.1 Créer les jeux de données fictives (équipements, affectations, utilisateurs, départements, inventaires, journaux d'audit, indicateurs du tableau de bord) au format des réponses de l'API actuelle, incluant cas vides et textes très longs ; vérifier par test de typage et par un test qui interdit tout appel réseau
-- [ ] 4.2 Créer les fournisseurs de données (délai simulé, paramètre d'aperçu `?etat=vide|chargement|erreur`) ; vérifier que chaque état est atteignable par test
+- [x] 4.1 Créer les jeux de données fictives (équipements, affectations, utilisateurs, départements, inventaires, journaux d'audit, indicateurs du tableau de bord) au format des réponses de l'API actuelle, incluant cas vides et textes très longs ; vérifier par test de typage et par un test qui interdit tout appel réseau
+- [x] 4.2 Créer les fournisseurs de données (délai simulé, paramètre d'aperçu `?etat=vide|chargement|erreur`) ; vérifier que chaque état est atteignable par test
 
 ## 5. Écrans d'authentification et pilotage
 
-- [ ] 5.1 Refaire Connexion et Inscription (formulaires validés en ligne, états d'erreur) ; vérifier la validation (champ obligatoire vide → erreur, focus, pas d'envoi) et l'affichage mobile/bureau
-- [ ] 5.2 Refaire le Tableau de bord (indicateurs, graphiques, activité récente) avec squelette, état vide et état d'erreur ; vérifier dans les deux thèmes
+- [x] 5.1 Refaire Connexion et Inscription (formulaires validés en ligne, états d'erreur) ; vérifier la validation (champ obligatoire vide → erreur, focus, pas d'envoi) et l'affichage mobile/bureau
+- [x] 5.2 Refaire le Tableau de bord (indicateurs, graphiques, activité récente) avec squelette, état vide et état d'erreur ; vérifier dans les deux thèmes
 - [ ] 5.3 Refaire Rapports et analyses ; vérifier l'affichage dans les deux thèmes et marquer l'écran « sans équivalent API » dans `ECRANS.md`
 
 ## 6. Écrans équipements et affectations

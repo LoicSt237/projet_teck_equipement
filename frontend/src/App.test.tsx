@@ -83,7 +83,8 @@ describe("coque d'application", () => {
   it("le sélecteur de thème change le thème appliqué et le mémorise", async () => {
     renderAt("/");
     // Plusieurs sélecteurs existent (barre haute + tiroir) : on utilise celui de la barre haute.
-    const banner = screen.getByRole("banner");
+    // Le <header> d'une page (dans <main>) n'est pas la bannière de l'application : on cible celle de la coque.
+    const banner = screen.getAllByRole("banner").find((h) => !h.closest("main"))!;
     await userEvent.click(within(banner).getByRole("button", { name: "Thème sombre" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     expect(window.localStorage.getItem("equipcore-theme")).toBe("dark");
@@ -94,6 +95,25 @@ describe("coque d'application", () => {
   it("offre un lien d'évitement vers le contenu", () => {
     renderAt("/");
     expect(screen.getByRole("link", { name: "Aller au contenu" })).toHaveAttribute("href", "#contenu");
+  });
+
+  it("la page de connexion s'affiche sans la coque de l'application (ni barre latérale, ni barre basse)", () => {
+    renderAt("/connexion");
+    expect(screen.getByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).not.toBeInTheDocument();
+  });
+
+  it("la page d'inscription est accessible et renvoie vers la connexion", () => {
+    renderAt("/inscription");
+    expect(screen.getByRole("heading", { level: 1, name: "Créer un compte" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion");
+  });
+
+  it("« Se déconnecter » dans le menu du compte ramène à la connexion", async () => {
+    renderAt("/");
+    await userEvent.click(screen.getByRole("button", { name: "Menu du compte" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Se déconnecter" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
   });
 
   it("une adresse inconnue affiche « Page introuvable » avec un lien de retour", () => {

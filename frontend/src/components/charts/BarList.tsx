@@ -3,6 +3,8 @@ import { seriesAt } from "./palette";
 export interface BarDatum {
   label: string;
   value: number;
+  /** Précision sous le libellé (par exemple « 40 disponibles »). */
+  note?: string;
 }
 
 /**
@@ -16,12 +18,13 @@ export function BarList({ data, unit = "" }: { data: BarDatum[]; unit?: string }
       {data.map((d, i) => (
         <li key={d.label}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-caption">
-            <span className="min-w-0 truncate text-text">{d.label}</span>
+            <span className="min-w-0 break-words text-text">{d.label}</span>
             <span className="tabular-nums text-text-muted">
               {d.value.toLocaleString("fr-FR")}
               {unit}
             </span>
           </div>
+          {d.note && <p className="mb-1 text-caption text-text-muted">{d.note}</p>}
           <div
             role="meter"
             aria-label={d.label}

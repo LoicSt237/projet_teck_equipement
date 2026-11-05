@@ -164,6 +164,16 @@ describe("catalogue de design (/design)", () => {
     expect(within(section).getByText(/précéder d'une confirmation qui nomme l'objet/)).toBeInTheDocument();
   });
 
+  describe("aperçu des états d'écran", () => {
+    it("explique le paramètre ?etat= et propose les trois états sur la liste des équipements", () => {
+      renderCatalog();
+      const section = screen.getByRole("region", { name: "États d'écran : chargement, vide, erreur" });
+      expect(within(section).getByRole("link", { name: "vide" })).toHaveAttribute("href", "/equipements?etat=vide");
+      expect(within(section).getByRole("link", { name: "chargement" })).toHaveAttribute("href", "/equipements?etat=chargement");
+      expect(within(section).getByRole("link", { name: "erreur" })).toHaveAttribute("href", "/equipements?etat=erreur");
+    });
+  });
+
   describe("hiérarchie typographique", () => {
     it("présente chaque rôle avec son usage, dont les deux rôles d'identifiant du parc", () => {
       renderCatalog();

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Ellipsis, Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { CatalogGroup, CatalogNav, CatalogSection, CompareContext, type CatalogGroupDef, type CatalogSectionDef } from "./CatalogLayout";
 import { TokenTable } from "./TokenTable";
 import { BarList } from "../../components/charts/BarList";
@@ -448,6 +449,22 @@ export default function DesignCatalogPage() {
               </CatalogSection>
 
               <CatalogSection def={S.etatsEcran} compare>
+        <p className="max-w-prose text-body text-text-muted">
+          Chaque écran peut afficher un état forcé en ajoutant <span className="font-mono text-label-mono text-text">?etat=</span> à son
+          adresse. Essayez-le sur la liste des équipements :{" "}
+          <Link className="font-medium text-primary-text underline-offset-4 hover:underline" to="/equipements?etat=vide">
+            vide
+          </Link>
+          ,{" "}
+          <Link className="font-medium text-primary-text underline-offset-4 hover:underline" to="/equipements?etat=chargement">
+            chargement
+          </Link>{" "}
+          ou{" "}
+          <Link className="font-medium text-primary-text underline-offset-4 hover:underline" to="/equipements?etat=erreur">
+            erreur
+          </Link>
+          .
+        </p>
                 <div className="grid gap-6 md:grid-cols-2">
                   <Card>
                     <LoadingRegion label="Chargement des équipements">
