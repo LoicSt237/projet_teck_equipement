@@ -37,7 +37,7 @@ export function Tabs({ items, value, onValueChange, label }: TabsProps) {
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border">
+      <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border">
         {items.map((item, index) => {
           const selected = item.value === active.value;
           return (

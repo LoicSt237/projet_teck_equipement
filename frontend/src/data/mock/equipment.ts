@@ -1,5 +1,6 @@
 import type { ApiEquipmentStatus, Category, Equipment, Supplier } from "../types";
-import { ago, inDays, uid } from "./helpers";
+import { formatInventoryNumber } from "../../lib/inventoryNumber";
+import { ago, NOW, uid } from "./helpers";
 
 // ------------------------------------------------------------------------------------------------ Catégories, fournisseurs
 
@@ -88,12 +89,16 @@ function build(n: number): Equipment {
   const t = TEMPLATES[(n * 7) % TEMPLATES.length];
   const status = statusFor(n);
   const incomplete = status === "A_COMPLETER";
-  const purchased = ago(120 + ((n * 13) % 900));
+  const purchaseAgeDays = 120 + ((n * 13) % 900);
+  const purchased = ago(purchaseAgeDays);
+  // Garantie de 12, 24 ou 36 mois à compter de l'achat : certaines sont expirées, d'autres en cours ou proches de l'échéance.
+  const warrantyEnd = new Date(NOW - purchaseAgeDays * 86_400_000 + 365 * (1 + (n % 3)) * 86_400_000).toISOString();
   const base: Equipment = {
     id: uid("equipment", n),
     name: t.name,
     // Numéro provisoire pour les équipements à compléter (import sans numéro de série), sinon numéro réel.
     serialNumber: incomplete ? `TMP-20260901-${String(n).padStart(4, "0")}` : `SN-2026-${String(n).padStart(5, "0")}`,
+    inventoryNumber: formatInventoryNumber(n),
     categoryId: uid("category", t.categoryN),
     supplierId: t.supplierN ? uid("supplier", t.supplierN) : null,
     brand: t.brand,
@@ -102,7 +107,7 @@ function build(n: number): Equipment {
     location: LOCATIONS[n % LOCATIONS.length],
     purchaseDate: purchased,
     purchasePrice: incomplete ? null : t.price,
-    warrantyEndDate: inDays(((n * 17) % 700) - 200), // certaines garanties sont déjà expirées
+    warrantyEndDate: warrantyEnd,
     notes: null,
     status,
     condition: status === "IN_MAINTENANCE" || status === "RETIRED" ? "NON_FONCTIONNEL" : "FONCTIONNEL",

@@ -51,13 +51,23 @@ export const equipmentUpdateSchema = equipmentBase
   .refine((v) => Object.keys(v).length > 0, "Au moins un champ à modifier")
   .refine(datesCoherent, datesIssue);
 
-export const equipmentListQuery = paginationSchema.extend({
-  search: z.string().trim().optional(),
-  status: z.enum(EQUIPMENT_STATUSES).optional(),
-  categoryId: uuid.optional(),
-  supplierId: uuid.optional(),
-  sortBy: z.enum(["createdAt", "name", "serialNumber", "status"]).default("createdAt"),
-});
+const calendarDate = z.iso.date({ error: "Date invalide (AAAA-MM-JJ attendu)" });
+
+export const equipmentListQuery = paginationSchema
+  .extend({
+    search: z.string().trim().optional(),
+    status: z.enum(EQUIPMENT_STATUSES).optional(),
+    categoryId: uuid.optional(),
+    supplierId: uuid.optional(),
+    /** Période d'ajout au parc, bornes incluses (jours calendaires UTC). */
+    createdFrom: calendarDate.optional(),
+    createdTo: calendarDate.optional(),
+    sortBy: z.enum(["createdAt", "name", "serialNumber", "status"]).default("createdAt"),
+  })
+  .refine((v) => !v.createdFrom || !v.createdTo || v.createdTo >= v.createdFrom, {
+    path: ["createdTo"],
+    message: "La date de fin doit être le même jour ou après la date de début",
+  });
 
 export const lookupSchema = z.object({ ids: z.array(uuid).min(1, "Au moins un identifiant").max(500, "500 identifiants maximum") });
 

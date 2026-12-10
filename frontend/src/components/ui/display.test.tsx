@@ -151,6 +151,114 @@ describe("DataTable", () => {
     });
   });
 
+  describe("sélection de lignes", () => {
+    const setup = (initial: string[] = []) => {
+      const onToggle = vi.fn();
+      const utils = render(
+        <DataTable
+          caption="Équipements"
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          selection={{ selected: new Set(initial), onToggle, label: (r) => `Sélectionner ${r.name}` }}
+        />,
+      );
+      return { onToggle, ...utils };
+    };
+
+    it("ajoute une colonne « Sélection » (libellé masqué) et une case nommée par ligne", () => {
+      setup();
+      expect(screen.getByRole("columnheader", { name: "Sélection" })).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Sélectionner Portable Dell" })).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Sélectionner Écran HP" })).toBeInTheDocument();
+    });
+
+    it("cocher appelle onToggle avec la clé de la ligne ; l'état vient des props", async () => {
+      const { onToggle } = setup(["2"]);
+      expect((screen.getByRole("checkbox", { name: "Sélectionner Écran HP" }) as HTMLInputElement).checked).toBe(true);
+      expect((screen.getByRole("checkbox", { name: "Sélectionner Portable Dell" }) as HTMLInputElement).checked).toBe(false);
+      await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner Portable Dell" }));
+      expect(onToggle).toHaveBeenCalledWith("1");
+    });
+
+    it("une ligne cochée est marquée (aria-selected) et teintée ; les autres ne le sont pas", () => {
+      setup(["1"]);
+      const [, first, second] = screen.getAllByRole("row");
+      expect(first).toHaveAttribute("aria-selected", "true");
+      expect(first).toHaveClass("bg-primary-soft/10");
+      expect(second).toHaveAttribute("aria-selected", "false");
+    });
+
+    it("avec sélection, le titre d'une carte mobile garde de la place pour la case (pas de chevauchement)", () => {
+      setup();
+      expect(screen.getByText("Portable Dell").closest("td")).toHaveClass("max-sm:pr-11");
+    });
+
+    it("sans sélection, le titre n'a pas ce retrait", () => {
+      render(<DataTable caption="Équipements" columns={columns} rows={rows} rowKey={(r) => r.id} />);
+      expect(screen.getByText("Portable Dell").closest("td")!.className).not.toMatch(/max-sm:pr-11/);
+    });
+
+    it("sans sélection : ni colonne ni attribut aria-selected", () => {
+      render(<DataTable caption="Équipements" columns={columns} rows={rows} rowKey={(r) => r.id} />);
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+      expect(screen.getAllByRole("row")[1]).not.toHaveAttribute("aria-selected");
+    });
+
+    it("cocher une case n'ouvre pas la ligne (clic sur un contrôle imbriqué)", async () => {
+      const onRowClick = vi.fn();
+      render(
+        <DataTable
+          caption="Équipements"
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={onRowClick}
+          selection={{ selected: new Set(), onToggle: () => {}, label: (r) => `Sélectionner ${r.name}` }}
+        />,
+      );
+      await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner Portable Dell" }));
+      expect(onRowClick).not.toHaveBeenCalled();
+    });
+
+    it("la première colonne de données reste le titre : le bouton d'ouverture n'est pas la case", () => {
+      render(
+        <DataTable
+          caption="Équipements"
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={() => {}}
+          selection={{ selected: new Set(), onToggle: () => {}, label: (r) => `Sélectionner ${r.name}` }}
+        />,
+      );
+      expect(screen.getByRole("button", { name: "Portable Dell" })).toBeInTheDocument();
+    });
+
+    it("carte mobile : la case se place en haut à droite de la carte (ligne positionnée), cellule normale dès 640 px", () => {
+      setup();
+      const row = screen.getAllByRole("row")[1];
+      expect(row).toHaveClass("max-sm:relative");
+      const cell = screen.getByRole("checkbox", { name: "Sélectionner Portable Dell" }).closest("td")!;
+      expect(cell).toHaveClass("max-sm:absolute", "sm:table-cell");
+    });
+  });
+
+  describe("classes propres à une colonne", () => {
+    it("s'appliquent à l'en-tête ET aux cellules (largeur minimale partagée)", () => {
+      render(
+        <DataTable
+          caption="Équipements"
+          rowKey={(r) => r.id}
+          rows={rows}
+          columns={[{ key: "name", header: "Nom", cell: (r) => r.name, className: "sm:min-w-[15rem]" }, ...columns.slice(1)]}
+        />,
+      );
+      expect(screen.getByRole("columnheader", { name: "Nom" })).toHaveClass("sm:min-w-[15rem]");
+      expect(screen.getByText("Portable Dell").closest("td")).toHaveClass("sm:min-w-[15rem]");
+    });
+  });
+
   describe("variante carte et cas limites", () => {
     it("la première colonne sert de titre : pas de libellé répété ; les autres gardent le leur", () => {
       render(<DataTable caption="Équipements" columns={columns} rows={rows} rowKey={(r) => r.id} />);

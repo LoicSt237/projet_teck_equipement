@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AppError } from "../../shared/errors";
+import { formatInventoryNumber } from "../../shared/inventory-number";
 import type { FileStorage } from "../../shared/storage/file-storage";
 import type { AssignmentsService } from "../assignments";
 import type { EquipmentService } from "../equipment";
@@ -22,6 +23,7 @@ export interface PublicSheet {
   brand: string | null;
   model: string | null;
   serialNumber: string;
+  inventoryNumber: string;
   barcode: string | null;
   status: string;
   condition: string;
@@ -50,6 +52,7 @@ export function createPublicSheetService({ equipment, assignments, storage }: Pu
         brand: item.brand,
         model: item.model,
         serialNumber: item.serialNumber,
+        inventoryNumber: formatInventoryNumber(item.inventorySeq),
         barcode: item.barcode,
         status: item.status,
         condition: item.condition,

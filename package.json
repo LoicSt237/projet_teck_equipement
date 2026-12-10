@@ -21,7 +21,8 @@
     "db:bootstrap:prod": "node dist/scripts/bootstrap-admin.js",
     "test:api": "node scripts/run-api-tests.cjs",
     "postman:build": "node tests/postman/build-collection.cjs",
-    "start:prod": "sh scripts/start.sh"
+    "start:prod": "sh scripts/start.sh",
+    "db:seed:demo": "tsx src/scripts/seed-demo.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1161.0",

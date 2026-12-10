@@ -15,7 +15,7 @@ export type { TokenConfig, TokenService } from "./auth.tokens";
 export function createAuthModule(deps: {
   db: Db;
   audit: AuditRecorder;
-  users: Pick<UsersService, "registerEmployee" | "findCredentialsByEmail" | "findCredentialsById" | "get">;
+  users: Pick<UsersService, "registerEmployee" | "findCredentialsByEmail" | "findCredentialsById" | "setPassword" | "get">;
   tokens: TokenService;
   accessTokenTtl: string;
   bcryptRounds: number;

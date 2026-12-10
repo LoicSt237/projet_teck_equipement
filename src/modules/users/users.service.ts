@@ -55,6 +55,9 @@ export function createUsersService(deps: UsersDeps) {
       return toPublic(await mustFind(id));
     },
 
+    /** Identifiants des utilisateurs rattachés à un département (périmètre d'une campagne d'inventaire par service). */
+    idsOfDepartment: (departmentId: string) => repository.idsOfDepartment(departmentId),
+
     /** Noms d'affichage en lot (identifiant -> « Prénom Nom »), pour enrichir les listes des autres modules. */
     async displayNames(ids: string[]) {
       const rows = ids.length ? await repository.findNames([...new Set(ids)]) : [];
@@ -140,6 +143,10 @@ export function createUsersService(deps: UsersDeps) {
     // ----- Accès par l'authentification (seul point qui expose le hachage) -----
     findCredentialsByEmail: (email: string) => repository.findWithCredentialsByEmail(email.trim().toLowerCase()),
     findCredentialsById: (id: string) => repository.findWithCredentialsById(id),
+    /** Enregistre le hachage d'un nouveau mot de passe ; la vérification de l'ancien est faite par `auth`. */
+    async setPassword(id: string, plain: string) {
+      await repository.setPasswordHash(id, await hashPassword(plain, bcryptRounds));
+    },
 
     // ----- Profil -----
     async updateProfile(id: string, input: ProfileUpdate, actor: AuthUser) {

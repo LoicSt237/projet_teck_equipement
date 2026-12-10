@@ -5,7 +5,9 @@ import { Input } from "../../components/ui/Input";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { useToast } from "../../components/ui/Toast";
 import { AuthLayout } from "./AuthLayout";
-import { useAuthForm } from "./useAuthForm";
+import { apiErrorToSubmitResult } from "../../lib/apiForm";
+import { useForm } from "../../lib/useForm";
+import { useApi, useOptionalSession } from "../../session/SessionProvider";
 import { validateRegister, type RegisterField } from "./validation";
 
 const FIELDS: readonly RegisterField[] = ["firstName", "lastName", "email", "password"];
@@ -17,12 +19,34 @@ export const EXISTING_EMAIL = "admin@equipcore.example";
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { notify } = useToast();
+  const api = useApi();
+  const session = useOptionalSession();
 
-  const form = useAuthForm<RegisterField>({
+  const form = useForm<RegisterField>({
     fields: FIELDS,
     initial: { firstName: "", lastName: "", email: "", password: "" },
     validate: validateRegister,
-    submit: (values, { forcedError }) => {
+    submit: async (values, { forcedError }) => {
+      // Mode api : création du compte (rôle Employé forcé par l'API), puis connexion immédiate avec les mêmes identifiants.
+      if (api && session) {
+        const email = values.email.trim();
+        try {
+          await api.post("/auth/register", { email, password: values.password, firstName: values.firstName.trim(), lastName: values.lastName.trim() }, { auth: false });
+        } catch (error) {
+          return apiErrorToSubmitResult<RegisterField>(error, {
+            fields: FIELDS,
+            codes: {
+              EMAIL_ALREADY_USED: { field: "email", message: "Un compte existe déjà avec cette adresse e-mail. Connectez-vous ou utilisez une autre adresse." },
+            },
+          });
+        }
+        try {
+          await session.login(email, values.password);
+        } catch {
+          return { ok: false, formError: { title: "Compte créé", detail: "Votre compte est créé, mais la connexion automatique a échoué. Connectez-vous avec vos identifiants." } };
+        }
+        return { ok: true };
+      }
       if (forcedError) {
         return {
           ok: false,

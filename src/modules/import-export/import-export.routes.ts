@@ -12,6 +12,12 @@ const exportQuery = z.object({
   categoryId: z.string().uuid().optional(),
   supplierId: z.string().uuid().optional(),
   search: z.string().trim().optional(),
+  // Période d'ajout au parc (jours UTC, bornes incluses), comme la liste : le fichier exporté respecte les filtres appliqués.
+  createdFrom: z.iso.date({ error: "Date invalide (AAAA-MM-JJ attendu)" }).optional(),
+  createdTo: z.iso.date({ error: "Date invalide (AAAA-MM-JJ attendu)" }).optional(),
+}).refine((v) => !v.createdFrom || !v.createdTo || v.createdTo >= v.createdFrom, {
+  path: ["createdTo"],
+  message: "La date de fin doit être le même jour ou après la date de début",
 });
 
 /**

@@ -1,5 +1,5 @@
 import type { EquipmentStatus } from "../components/ui/Badge";
-import type { ApiEquipmentStatus, AssigneeType, AssignmentStatus, InventoryStatus, ReturnCondition, Role } from "./types";
+import type { ApiEquipmentStatus, AssigneeType, AssignmentStatus, EquipmentCondition, InventoryStatus, ReturnCondition, Role } from "./types";
 
 /** Libellés renvoyés par l'API dans `labels` du tableau de bord (src/modules/dashboard). */
 export const STATUS_LABELS: Record<ApiEquipmentStatus, string> = {
@@ -14,6 +14,17 @@ export const ASSIGNEE_TYPE_LABELS: Record<AssigneeType, string> = {
   USER: "Utilisateurs",
   DEPARTMENT: "Départements",
   POSITION: "Postes",
+};
+
+export const ASSIGNEE_TYPE_SINGULAR: Record<AssigneeType, string> = {
+  USER: "Utilisateur",
+  DEPARTMENT: "Département",
+  POSITION: "Poste",
+};
+
+export const EQUIPMENT_CONDITION_LABELS: Record<EquipmentCondition, string> = {
+  FONCTIONNEL: "Fonctionnel",
+  NON_FONCTIONNEL: "Non fonctionnel",
 };
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -96,3 +107,14 @@ export const toBadgeStatus = (status: ApiEquipmentStatus): EquipmentStatus =>
     RETIRED: "retired",
     A_COMPLETER: "incomplete",
   })[status] as EquipmentStatus;
+
+/** Modules d'origine des entrées du journal (catégories de `GET /audit-logs`). */
+export const MODULE_LABELS: Record<string, string> = {
+  auth: "Authentification",
+  users: "Utilisateurs",
+  organization: "Organisation",
+  equipment: "Équipements",
+  assignments: "Affectations",
+  inventories: "Inventaires",
+  "import-export": "Import / export",
+};

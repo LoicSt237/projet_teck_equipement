@@ -208,6 +208,30 @@ describe("Checkbox", () => {
   });
 });
 
+describe("Checkbox : libellé masqué et état partiel", () => {
+  it("libellé masqué : lu par les lecteurs d'écran, absent de l'affichage", () => {
+    render(<Checkbox label="Sélectionner Portable Dell" labelHidden />);
+    const box = screen.getByRole("checkbox", { name: "Sélectionner Portable Dell" });
+    expect(box).toBeInTheDocument();
+    expect(screen.getByText("Sélectionner Portable Dell")).toHaveClass("sr-only");
+  });
+
+  it("état partiel : la propriété indeterminate du DOM suit la prop, et un clic coche", async () => {
+    const { rerender } = render(<Checkbox label="Tout" indeterminate onChange={() => {}} />);
+    const box = screen.getByLabelText("Tout") as HTMLInputElement;
+    expect(box.indeterminate).toBe(true);
+    rerender(<Checkbox label="Tout" indeterminate={false} onChange={() => {}} />);
+    expect(box.indeterminate).toBe(false);
+  });
+
+  it("transmet la référence tout en gérant l'état partiel", () => {
+    let captured: HTMLInputElement | null = null;
+    render(<Checkbox label="Tout" indeterminate ref={(el) => { captured = el; }} onChange={() => {}} />);
+    expect(captured).not.toBeNull();
+    expect((captured as unknown as HTMLInputElement).indeterminate).toBe(true);
+  });
+});
+
 describe("Switch", () => {
   function Demo() {
     const [on, setOn] = useState(false);

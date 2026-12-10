@@ -11,7 +11,7 @@ export interface BarDatum {
  * Barres horizontales classées. Chaque barre porte son libellé ET sa valeur en texte : le graphique reste
  * compréhensible sans percevoir les couleurs.
  */
-export function BarList({ data, unit = "" }: { data: BarDatum[]; unit?: string }) {
+export function BarList({ data, unit = "", formatValue }: { data: BarDatum[]; unit?: string; formatValue?: (value: number) => string }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
     <ul className="flex flex-col gap-3">
@@ -20,8 +20,7 @@ export function BarList({ data, unit = "" }: { data: BarDatum[]; unit?: string }
           <div className="mb-1 flex items-baseline justify-between gap-3 text-caption">
             <span className="min-w-0 break-words text-text">{d.label}</span>
             <span className="tabular-nums text-text-muted">
-              {d.value.toLocaleString("fr-FR")}
-              {unit}
+              {formatValue ? formatValue(d.value) : `${d.value.toLocaleString("fr-FR")}${unit}`}
             </span>
           </div>
           {d.note && <p className="mb-1 text-caption text-text-muted">{d.note}</p>}

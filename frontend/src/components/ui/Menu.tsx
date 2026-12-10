@@ -16,10 +16,12 @@ export interface MenuProps {
   triggerLabel: string;
   items: MenuItem[];
   align?: "start" | "end";
+  /** Contenu informatif affiché au-dessus des actions (identité du compte…) : non interactif, hors de la liste d'actions. */
+  header?: ReactNode;
 }
 
 /** Menu déroulant : flèches haut/bas, Début/Fin, Échap pour fermer (le focus revient au bouton), clic extérieur. */
-export function Menu({ trigger, triggerLabel, items, align = "end" }: MenuProps) {
+export function Menu({ trigger, triggerLabel, items, align = "end", header }: MenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -80,40 +82,40 @@ export function Menu({ trigger, triggerLabel, items, align = "end" }: MenuProps)
       </button>
       {open && (
         <div
-          id={menuId}
-          role="menu"
-          aria-label={triggerLabel}
           className={cn(
             "absolute z-40 mt-1 min-w-48 animate-scale-in rounded-md border border-border bg-surface-raised p-1 shadow-md",
             align === "end" ? "right-0 origin-top-right" : "left-0 origin-top-left",
           )}
         >
-          {items.map((item, index) => (
-            <button
-              key={item.label}
-              ref={(el) => {
-                itemRefs.current[index] = el;
-              }}
-              role="menuitem"
-              type="button"
-              disabled={item.disabled}
-              tabIndex={-1}
-              onKeyDown={(e) => onKeyDown(e, index)}
-              onClick={() => {
-                close(true);
-                item.onSelect();
-              }}
-              className={cn(
-                "flex min-h-touch w-full items-center gap-2 rounded-sm px-3 text-left text-body transition-colors duration-fast sm:fine:min-h-9",
-                "hover:bg-surface-sunken focus:bg-surface-sunken focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                "disabled:cursor-not-allowed disabled:opacity-50",
-                item.danger ? "text-danger" : "text-text",
-              )}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          ))}
+          {header && <div className="mb-1 border-b border-border px-3 py-2">{header}</div>}
+          <div id={menuId} role="menu" aria-label={triggerLabel}>
+            {items.map((item, index) => (
+              <button
+                key={item.label}
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
+                role="menuitem"
+                type="button"
+                disabled={item.disabled}
+                tabIndex={-1}
+                onKeyDown={(e) => onKeyDown(e, index)}
+                onClick={() => {
+                  close(true);
+                  item.onSelect();
+                }}
+                className={cn(
+                  "flex min-h-touch w-full items-center gap-2 rounded-sm px-3 text-left text-body transition-colors duration-fast sm:fine:min-h-9",
+                  "hover:bg-surface-sunken focus:bg-surface-sunken focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+                  "disabled:cursor-not-allowed disabled:opacity-50",
+                  item.danger ? "text-danger" : "text-text",
+                )}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

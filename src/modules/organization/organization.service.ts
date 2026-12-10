@@ -76,6 +76,12 @@ export function createOrganizationService({ repository, audit, activeAssignments
       }
     },
 
+    /** Identifiants des postes d'un département existant (périmètre d'une campagne d'inventaire par service). */
+    async positionIdsOf(departmentId: string) {
+      await service.getDepartment(departmentId);
+      return repository.positionIdsOfDepartment(departmentId);
+    },
+
     /** Refusée s'il reste des équipements affectés au département ou à l'un de ses postes. */
     async deleteDepartment(id: string, actorId: string) {
       await service.getDepartment(id);

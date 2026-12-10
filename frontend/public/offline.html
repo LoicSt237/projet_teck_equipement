@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Connexion requise — EquipCore</title>
+    <style>
+      :root { --bg: #f6f7f9; --card: #ffffff; --text: #14161a; --muted: #4b5563; --border: #d5d9e0; --primary: #1d4ed8; --on-primary: #ffffff; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #0d0d0d; --card: #1a1a1a; --text: #f3f4f6; --muted: #aab1bd; --border: #3a3a3a; --primary: #2563eb; --on-primary: #ffffff; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { width: 100%; max-width: 26rem; padding: 24px; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+      img { width: 64px; height: 64px; border-radius: 14px; }
+      h1 { margin: 16px 0 8px; font-size: 1.375rem; line-height: 1.25; }
+      p { margin: 0 0 20px; color: var(--muted); }
+      button { min-height: 44px; min-width: 44px; padding: 0 24px; border: 0; border-radius: 8px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600; cursor: pointer; }
+      button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main role="alert">
+      <img src="/icons/icon-192.png" alt="" width="64" height="64" />
+      <h1>Connexion requise</h1>
+      <p>EquipCore a besoin d'une connexion pour afficher vos données à jour. Vérifiez votre réseau, puis réessayez.</p>
+      <button type="button" onclick="location.reload()">Réessayer</button>
+    </main>
+  </body>
+</html>

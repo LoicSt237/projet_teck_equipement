@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { Checkbox } from "./Checkbox";
 import { cn } from "./cn";
 
 export interface Column<T> {
@@ -15,6 +16,21 @@ export interface Column<T> {
    * réduit la largeur utile) mais visible dans les cartes mobiles, qui ont de la place en hauteur.
    */
   hideOnTablet?: boolean;
+  /**
+   * Colonne réservée aux très grands écrans (≥ 1536 px) : masquée en dessous, y compris en tableau complet de 1280 à 1535 px, quand la
+   * colonne « Actions » doit rester visible sans défilement. Toujours visible dans les cartes mobiles.
+   */
+  hideOnLaptop?: boolean;
+  /** Classes ajoutées à l'en-tête et aux cellules de la colonne (largeur minimale, non-coupure…), par exemple `sm:min-w-[15rem]`. */
+  className?: string;
+}
+
+export interface RowSelection<T> {
+  /** Clés (rowKey) des lignes cochées. */
+  selected: ReadonlySet<string>;
+  onToggle: (key: string) => void;
+  /** Nom accessible de la case d'une ligne (« Sélectionner Portable Dell »). */
+  label: (row: T) => string;
 }
 
 export interface DataTableProps<T> {
@@ -29,6 +45,8 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   /** Affiché à la place des lignes quand `rows` est vide (explication + action suivante). */
   emptyState?: ReactNode;
+  /** Ajoute une case par ligne. Le « tout sélectionner » reste à la charge de la page (il doit marcher aussi en cartes mobiles). */
+  selection?: RowSelection<T>;
   className?: string;
 }
 
@@ -58,7 +76,7 @@ const INTERACTIVE = "button, a, input, select, textarea, [role='menuitem'], [rol
  * colonne sert de titre et les autres de paires libellé/valeur ; au-delà c'est un tableau classique. Les rôles ARIA sont
  * explicites pour garder la sémantique de tableau quand le style change l'affichage.
  */
-export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick, emptyState, className }: DataTableProps<T>) {
+export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick, emptyState, selection, className }: DataTableProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const overflowing = useOverflowing(scrollRef, rows.length);
   if (rows.length === 0 && emptyState) {
@@ -83,16 +101,23 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick, empty
         <caption className="sr-only">{caption}</caption>
         <thead role="rowgroup" className="sr-only sm:not-sr-only sm:table-header-group">
           <tr role="row" className="sm:table-row">
+            {selection && (
+              <th role="columnheader" scope="col" className="w-14 border-b border-border bg-surface-sunken px-4 py-3">
+                <span className="sr-only">Sélection</span>
+              </th>
+            )}
             {columns.map((c) => (
               <th
                 key={c.key}
                 role="columnheader"
                 scope="col"
                 className={cn(
-                  "border-b border-border bg-surface-sunken px-4 py-3 text-caption font-semibold uppercase tracking-wide text-text-muted",
+                  "border-b border-border bg-surface-sunken px-3 py-3 xl:px-4 text-caption font-semibold uppercase tracking-wide text-text-muted",
                   c.align === "right" && "text-right",
                   c.hideOnMobile && "max-sm:hidden",
                   c.hideOnTablet && "sm:max-xl:hidden",
+                  c.hideOnLaptop && "sm:max-2xl:hidden",
+                  c.className,
                 )}
               >
                 {c.header}
@@ -101,17 +126,28 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick, empty
           </tr>
         </thead>
         <tbody role="rowgroup" className="block divide-y divide-border sm:table-row-group">
-          {rows.map((row) => (
+          {rows.map((row) => {
+            const key = rowKey(row);
+            const isSelected = selection?.selected.has(key) ?? false;
+            return (
             <tr
-              key={rowKey(row)}
+              key={key}
               role="row"
+              aria-selected={selection ? isSelected : undefined}
               onClick={onRowClick ? (e) => onRowMouseClick(e, row) : undefined}
               className={cn(
-                "block px-4 py-3 sm:table-row sm:p-0",
+                "block px-4 py-3 max-sm:relative sm:table-row sm:p-0",
                 "transition-colors duration-fast ease-standard hover:bg-surface-sunken",
                 onRowClick && "cursor-pointer",
+                isSelected && "bg-primary-soft/10",
               )}
             >
+              {selection && (
+                // En carte mobile la case se place en haut à droite de la carte ; en tableau, c'est la première cellule.
+                <td role="cell" className="max-sm:absolute max-sm:right-1 max-sm:top-1 sm:table-cell sm:w-14 sm:px-4 sm:py-1.5">
+                  <Checkbox label={selection.label(row)} labelHidden checked={isSelected} onChange={() => selection.onToggle(key)} />
+                </td>
+              )}
               {columns.map((c, index) => {
                 const isTitle = index === 0;
                 const content = c.cell(row);
@@ -121,15 +157,17 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick, empty
                     role="cell"
                     data-label={c.header}
                     className={cn(
-                      "flex items-center justify-between gap-4 py-1 sm:table-cell sm:px-4 sm:py-3",
+                      "flex items-center justify-between gap-4 py-1 sm:table-cell sm:px-3 sm:py-3 xl:px-4",
                       // Variante carte : la première colonne est le titre, sans libellé répété ; les autres gardent le leur.
                       isTitle
-                        ? "max-sm:justify-start max-sm:pb-2 max-sm:text-body-lg max-sm:font-semibold"
+                        ? cn("max-sm:justify-start max-sm:pb-2 max-sm:text-body-lg max-sm:font-semibold", selection && "max-sm:pr-11")
                         : "before:text-caption before:font-medium before:text-text-muted before:content-[attr(data-label)] sm:before:content-none",
                       c.mono && "font-mono text-identifier",
                       c.align === "right" && "tabular-nums sm:text-right",
                       c.hideOnMobile && "max-sm:hidden",
-                  c.hideOnTablet && "sm:max-xl:hidden",
+                      c.hideOnTablet && "sm:max-xl:hidden",
+                  c.hideOnLaptop && "sm:max-2xl:hidden",
+                      c.className,
                     )}
                   >
                     {isTitle && onRowClick ? (
@@ -159,7 +197,8 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onRowClick, empty
                 );
               })}
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

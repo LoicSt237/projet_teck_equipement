@@ -5,6 +5,7 @@ import type { ActiveAssignmentChecker } from "../../shared/ports";
 import type { FileStorage } from "../../shared/storage/file-storage";
 import type { DetectedImage } from "../../shared/storage/image-signature";
 import type { AuditRecorder } from "../audit";
+import { formatInventoryNumber, parseInventoryNumber } from "../../shared/inventory-number";
 import type { DbOrTx, EquipmentRecord, EquipmentRepository } from "./equipment.repository";
 import type {
   CategoryCreate,
@@ -41,9 +42,10 @@ export function createEquipmentService({ repository, audit, activeAssignments, s
       { field: "status", message: "Réservé au module d'affectation" },
     ]);
 
-  /** Forme publique : prix en nombre, image exposée par son URL. */
-  const toPublic = ({ imageKey, purchasePrice, ...equipment }: EquipmentRecord) => ({
+  /** Forme publique : prix en nombre, image exposée par son URL, numéro d'inventaire formaté (la séquence reste interne). */
+  const toPublic = ({ imageKey, purchasePrice, inventorySeq, ...equipment }: EquipmentRecord) => ({
     ...equipment,
+    inventoryNumber: formatInventoryNumber(inventorySeq),
     purchasePrice: purchasePrice === null ? null : Number(purchasePrice),
     imageUrl: imageKey ? storage.url(imageKey) : null,
   });
@@ -70,6 +72,14 @@ export function createEquipmentService({ repository, audit, activeAssignments, s
 
     async get(id: string) {
       return toPublic(await mustFind(id));
+    },
+
+    /** Retrouve un équipement par son numéro d'inventaire (« INV-0042 », « 42 »…) ; toute forme invalide ou inconnue donne le même 404. */
+    async getByInventoryNumber(raw: string) {
+      const seq = parseInventoryNumber(raw);
+      const found = seq === null ? null : await repository.findByInventorySeq(seq);
+      if (!found) throw equipmentNotFound();
+      return toPublic(found);
     },
 
     /** Recherche en lot : renvoie les équipements trouvés parmi les identifiants fournis. */
@@ -235,7 +245,7 @@ export function createEquipmentService({ repository, audit, activeAssignments, s
     },
 
     /** Équipements filtrés comme la liste, sans pagination (export), plafonnés pour borner la mémoire. */
-    async listForExport(q: Pick<EquipmentListQuery, "status" | "categoryId" | "supplierId" | "search">, max = 10_000) {
+    async listForExport(q: Pick<EquipmentListQuery, "status" | "categoryId" | "supplierId" | "search"> & Partial<Pick<EquipmentListQuery, "createdFrom" | "createdTo">>, max = 10_000) {
       return (await repository.listAll(q, max)).map(toPublic);
     },
 

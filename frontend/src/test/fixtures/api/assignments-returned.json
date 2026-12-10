@@ -1,0 +1,89 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "95d36c61-b96b-48bb-b9da-fd2f9e831aad",
+      "equipmentId": "5864edcd-669d-4a8f-8c79-6ee3691a6013",
+      "assigneeType": "USER",
+      "assigneeId": "17f67376-fb6f-4963-8691-2f87281f86d7",
+      "status": "RETURNED",
+      "assignedAt": "2026-08-01T00:00:00.000Z",
+      "expectedReturnAt": null,
+      "conditionOnAssign": null,
+      "notes": null,
+      "assignedById": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "endedAt": "2026-09-10T00:00:00.000Z",
+      "createdAt": "2026-11-09T14:01:48.095Z",
+      "updatedAt": "2026-11-09T14:01:48.095Z",
+      "returnRecord": {
+        "id": "7b3eff54-a612-41b4-85c0-653fa13d4a0c",
+        "assignmentId": "95d36c61-b96b-48bb-b9da-fd2f9e831aad",
+        "condition": "GOOD",
+        "notes": "Retour sans incident",
+        "returnedAt": "2026-09-10T00:00:00.000Z",
+        "returnedById": "f270fb0c-f28f-4971-879f-be09e318f96f"
+      },
+      "equipmentName": "Commutateur Cisco 53",
+      "serialNumber": "DEMO-0053",
+      "assigneeName": "Aïcha Sow"
+    },
+    {
+      "id": "8de5b5c6-ebd2-4d91-b951-60666d52a63d",
+      "equipmentId": "1e893ef7-fb57-476a-a887-60284ba2ce2e",
+      "assigneeType": "USER",
+      "assigneeId": "250e8daf-3271-4d9e-a553-50a3a1b66f2b",
+      "status": "RETURNED",
+      "assignedAt": "2026-06-26T00:00:00.000Z",
+      "expectedReturnAt": null,
+      "conditionOnAssign": null,
+      "notes": null,
+      "assignedById": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "endedAt": "2026-08-05T00:00:00.000Z",
+      "createdAt": "2026-11-09T14:01:48.092Z",
+      "updatedAt": "2026-11-09T14:01:48.092Z",
+      "returnRecord": {
+        "id": "9a7d104c-c94d-4a05-83c5-b3b47776f65d",
+        "assignmentId": "8de5b5c6-ebd2-4d91-b951-60666d52a63d",
+        "condition": "GOOD",
+        "notes": "Retour sans incident",
+        "returnedAt": "2026-08-05T00:00:00.000Z",
+        "returnedById": "f270fb0c-f28f-4971-879f-be09e318f96f"
+      },
+      "equipmentName": "Portable Dell Latitude 49",
+      "serialNumber": "DEMO-0049",
+      "assigneeName": "Ibrahim Konaté"
+    },
+    {
+      "id": "47c88014-d3b3-4bda-a0e1-763376546dd1",
+      "equipmentId": "a7ac43e5-859d-4ee2-a249-9d1b2dac255b",
+      "assigneeType": "USER",
+      "assigneeId": "17f67376-fb6f-4963-8691-2f87281f86d7",
+      "status": "RETURNED",
+      "assignedAt": "2026-04-15T00:00:00.000Z",
+      "expectedReturnAt": null,
+      "conditionOnAssign": null,
+      "notes": null,
+      "assignedById": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "endedAt": "2026-05-25T00:00:00.000Z",
+      "createdAt": "2026-11-09T14:01:48.082Z",
+      "updatedAt": "2026-11-09T14:01:48.082Z",
+      "returnRecord": {
+        "id": "8e7c132c-e648-40a7-81d4-ef7d5be7cffc",
+        "assignmentId": "47c88014-d3b3-4bda-a0e1-763376546dd1",
+        "condition": "GOOD",
+        "notes": "Retour sans incident",
+        "returnedAt": "2026-05-25T00:00:00.000Z",
+        "returnedById": "f270fb0c-f28f-4971-879f-be09e318f96f"
+      },
+      "equipmentName": "Clavier Logitech 41",
+      "serialNumber": "DEMO-0041",
+      "assigneeName": "Aïcha Sow"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 3,
+    "total": 8,
+    "totalPages": 3
+  }
+}

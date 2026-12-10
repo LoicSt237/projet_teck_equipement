@@ -1,0 +1,15 @@
+{
+  "success": false,
+  "error": {
+    "code": "IMPORT_REJECTED",
+    "message": "Import refusé : le fichier contient des erreurs, rien n'a été enregistré",
+    "details": {
+      "errors": [
+        {
+          "row": 3,
+          "message": "Numéro de série « DUP-1 » déjà présent ligne 2"
+        }
+      ]
+    }
+  }
+}

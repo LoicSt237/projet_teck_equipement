@@ -10,7 +10,7 @@ import { testClient } from "./helpers";
 export const PASSWORD = "Secret!2024";
 
 /** Monte l'application COMPLÈTE sur la base de test (mêmes modules et mêmes gardes qu'en production). */
-export function buildTestApp(db: PrismaClient = testClient()) {
+export function buildTestApp(db: PrismaClient = testClient(), env: Record<string, string> = {}) {
   const config = loadConfig({
     DATABASE_URL: process.env.TEST_DATABASE_URL ?? "x",
     JWT_SECRET: "integration-secret-integration-secret",
@@ -19,6 +19,7 @@ export function buildTestApp(db: PrismaClient = testClient()) {
     RATE_LIMIT_GLOBAL: "100000",
     RATE_LIMIT_AUTH: "100000",
     RATE_LIMIT_PUBLIC: "100000",
+    ...env,
   });
   const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn() };
   const { app } = createApp({

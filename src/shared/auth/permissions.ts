@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   // Transverse
   "dashboard:read": ALL,
   "audit:read": CONTROLLERS,
+  "list:purge": ADMIN_ONLY, // vider une liste entière (après confirmation par mot de passe)
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Action = keyof typeof PERMISSIONS;

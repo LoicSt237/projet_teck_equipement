@@ -112,8 +112,9 @@ model Department {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  positions Position[]
-  users     User[]
+  positions   Position[]
+  users       User[]
+  inventories Inventory[]
 }
 
 model Position {
@@ -162,6 +163,8 @@ model Equipment {
   id               String             @id @default(uuid()) @db.Uuid
   name             String
   serialNumber     String             @unique
+  // Numéro d'inventaire (affiché « INV-0042 ») : séquence PostgreSQL, jamais réutilisée, non modifiable par l'API.
+  inventorySeq     Int                @unique @default(autoincrement())
   categoryId       String             @db.Uuid
   supplierId       String?            @db.Uuid
   brand            String?
@@ -259,28 +262,34 @@ model Return {
 // ---------------------------------------------------------------------------
 
 model Inventory {
-  id          String          @id @default(uuid()) @db.Uuid
-  title       String
-  status      InventoryStatus @default(IN_PROGRESS)
-  startedAt   DateTime        @default(now())
-  endedAt     DateTime?
-  createdById String?         @db.Uuid
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id           String          @id @default(uuid()) @db.Uuid
+  title        String
+  status       InventoryStatus @default(IN_PROGRESS)
+  startedAt    DateTime        @default(now())
+  endedAt      DateTime?
+  createdById  String?         @db.Uuid
+  // Campagne lancée pour un service : ses équipements attendus sont ceux affectés au département, à ses postes et à ses utilisateurs.
+  departmentId String?         @db.Uuid
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
 
-  createdBy User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  items     InventoryItem[]
+  createdBy  User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  department Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  items      InventoryItem[]
 
   @@index([status])
+  @@index([departmentId])
 }
 
 model InventoryItem {
-  id          String    @id @default(uuid()) @db.Uuid
-  inventoryId String    @db.Uuid
-  equipmentId String    @db.Uuid
-  found       Boolean   @default(false)
-  note        String?
-  checkedAt   DateTime?
+  id            String    @id @default(uuid()) @db.Uuid
+  inventoryId   String    @db.Uuid
+  equipmentId   String    @db.Uuid
+  found         Boolean   @default(false)
+  note          String?
+  checkedAt     DateTime?
+  // Localisation constatée, renseignée seulement quand elle diffère de celle enregistrée au moment du pointage.
+  foundLocation String?
 
   inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
   equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict)

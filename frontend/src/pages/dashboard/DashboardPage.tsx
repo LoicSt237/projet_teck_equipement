@@ -1,16 +1,18 @@
 import { Download, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Badge, type BadgeTone } from "../../components/ui/Badge";
 import { BarList } from "../../components/charts/BarList";
 import { DonutChart } from "../../components/charts/DonutChart";
 import { Button, buttonClasses } from "../../components/ui/Button";
 import { Card, CardHeader } from "../../components/ui/Card";
 import { LoadingRegion, Skeleton } from "../../components/ui/Skeleton";
 import { EmptyState, ErrorState } from "../../components/ui/States";
-import { useToast } from "../../components/ui/Toast";
 import { auditActionLabel } from "../../data/labels";
-import { useAuditLogs, useDashboard, useMockData } from "../../data/providers";
+import { useAuditLogs, useDashboard, useNow } from "../../data/providers";
 import type { ApiEquipmentStatus, AssigneeType, AuditEntry, DashboardKpis } from "../../data/types";
-import { formatDate, formatNumber, formatRelative } from "../../lib/format";
+import { formatDate, formatFcfa, formatNumber, formatRelative } from "../../lib/format";
+import { useCan } from "../../session/useCan";
+import { useEquipmentExport } from "../equipments/useEquipmentExport";
 
 /** Ordre d'affichage des statuts : du plus utile au moins utile pour piloter le parc. */
 const STATUS_ORDER: ApiEquipmentStatus[] = ["AVAILABLE", "ASSIGNED", "IN_MAINTENANCE", "A_COMPLETER", "RETIRED"];
@@ -29,6 +31,99 @@ function Figure({ label, value, hint, to }: { label: string; value: number; hint
       <span className="text-h1 tabular-nums text-text">{formatNumber(value)}</span>
       <span className="text-caption text-text-muted group-hover:text-text">{hint}</span>
     </Link>
+  );
+}
+
+/** Équipements à surveiller (fantômes) : visible seulement pour les rôles qui lisent les inventaires (l'API n'envoie alors pas le compteur). */
+function GhostsCard({ count }: { count: number }) {
+  return (
+    <Link to="/inventaires/fantomes" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+      <Card className="transition-colors duration-fast hover:bg-surface-sunken">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-label text-text-muted">Équipements à surveiller</p>
+            <p className="mt-1 text-h2 tabular-nums text-text">{formatNumber(count)}</p>
+            <p className="mt-1 text-caption text-text-muted">
+              {count === 0 ? "Aucun équipement introuvable ou non vérifié depuis longtemps." : "Introuvables aux derniers inventaires, ou non vérifiés depuis longtemps."}
+            </p>
+          </div>
+          {count > 0 && <Badge tone="warning">À vérifier</Badge>}
+        </div>
+      </Card>
+    </Link>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ Vue d'ensemble
+
+const SITUATIONS: Array<{ key: keyof DashboardKpis["overview"]["situation"]; label: string; tone: BadgeTone }> = [
+  { key: "inService", label: "En service", tone: "success" },
+  { key: "inStock", label: "En stock", tone: "neutral" },
+  { key: "inMaintenance", label: "En maintenance", tone: "warning" },
+  { key: "broken", label: "En panne", tone: "danger" },
+];
+
+/** Total du parc puis chaque situation (nombre, libellé ET pastille : jamais la couleur seule). Somme garantie par l'API. */
+function SituationCard({ data }: { data: DashboardKpis }) {
+  const { situation } = data.overview;
+  const aside = [
+    situation.toComplete > 0 ? `${formatNumber(situation.toComplete)} à compléter` : null,
+    situation.retired > 0 ? `${formatNumber(situation.retired)} retiré${situation.retired > 1 ? "s" : ""}` : null,
+  ].filter(Boolean);
+  return (
+    <Card>
+      <CardHeader title="Équipements" subtitle="Situation actuelle du parc" />
+      <p className="text-h1 tabular-nums text-text">
+        {formatNumber(data.equipments.total)} <span className="text-body font-normal text-text-muted">équipement{data.equipments.total > 1 ? "s" : ""}</span>
+      </p>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Répartition par situation">
+        {SITUATIONS.map((s) => (
+          <li key={s.key} className="flex items-center justify-between gap-3 rounded-md bg-surface-sunken px-3 py-2">
+            <Badge tone={s.tone}>{s.label}</Badge>
+            <span className="text-h3 tabular-nums text-text">{formatNumber(situation[s.key])}</span>
+          </li>
+        ))}
+      </ul>
+      {aside.length > 0 && <p className="mt-3 text-caption text-text-muted">En plus : {aside.join(" · ")}.</p>}
+    </Card>
+  );
+}
+
+/** Valeur d'achat (sans amortissement) : on dit combien d'équipements n'ont pas de prix pour ne pas faire croire à un total complet. */
+function ValueCard({ data }: { data: DashboardKpis }) {
+  const { parkValue } = data.overview;
+  return (
+    <Card>
+      <CardHeader title="Valeur du parc" subtitle="Prix d'achat des équipements non retirés" />
+      <p className="text-h1 tabular-nums text-text">{formatFcfa(parkValue.total)}</p>
+      <p className="mt-2 text-caption text-text-muted">Valeur d'achat, sans amortissement.</p>
+      {parkValue.unpricedCount > 0 && (
+        <p className="mt-1 text-caption text-text-muted">
+          {parkValue.unpricedCount === 1 ? "1 équipement sans prix d'achat n'est pas compté." : `${formatNumber(parkValue.unpricedCount)} équipements sans prix d'achat ne sont pas comptés.`}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+function TopDepartmentsCard({ data }: { data: DashboardKpis }) {
+  const { topDepartments } = data.overview;
+  return (
+    <Card>
+      <CardHeader title="Services qui utilisent le plus d'équipements" subtitle="Affectés au service, à ses postes ou à ses utilisateurs" />
+      {topDepartments.length === 0 ? (
+        <p className="text-body text-text-muted">Aucun service n'utilise encore d'équipement.</p>
+      ) : (
+        <>
+          <BarList data={topDepartments.map((d) => ({ label: d.name, value: d.count }))} />
+          <p className="mt-3 text-caption text-text-muted">
+            <Link to="/departements" className="font-medium text-primary-text underline underline-offset-2">
+              Voir les départements
+            </Link>
+          </p>
+        </>
+      )}
+    </Card>
   );
 }
 
@@ -102,7 +197,7 @@ function actorOf(entry: AuditEntry): string {
 
 function ActivityCard() {
   const activity = useAuditLogs({ limit: 8 });
-  const { now } = useMockData();
+  const now = useNow();
   return (
     <Card>
       <CardHeader title="Activité récente" />
@@ -188,8 +283,11 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   const dashboard = useDashboard();
-  const { notify } = useToast();
+  const can = useCan();
+  const equipmentExport = useEquipmentExport();
   const data = dashboard.status === "ready" ? dashboard.data : undefined;
+  // L'activité vient du journal d'audit (réservé aux rôles de contrôle) : sans ce droit, la carte n'est pas affichée ni demandée.
+  const showActivity = can("audit:read");
 
   return (
     <div className="flex flex-col gap-6">
@@ -199,17 +297,24 @@ export default function DashboardPage() {
           {data && <p className="mt-1 text-body text-text-muted">Données du {formatDate(data.updatedAt)}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button
-            variant="secondary"
-            leadingIcon={<Download className="size-4" aria-hidden="true" />}
-            onClick={() => notify({ title: "Export du parc lancé (simulation)", tone: "info" })}
-          >
-            Exporter le parc
-          </Button>
-          <Link to="/equipements" className={buttonClasses("primary", "md")}>
-            <Plus className="size-4" aria-hidden="true" />
-            Ajouter un équipement
-          </Link>
+          {can("equipment:export") && (
+            <Button
+              variant="secondary"
+              leadingIcon={<Download className="size-4" aria-hidden="true" />}
+              loading={equipmentExport.pending}
+              onClick={() =>
+                void equipmentExport.exportEquipments({}, { count: data?.equipments.total ?? 0, filtered: false, mockTitle: "Export du parc lancé (simulation)" })
+              }
+            >
+              Exporter le parc
+            </Button>
+          )}
+          {can("equipment:write") && (
+            <Link to="/equipements/nouveau" className={buttonClasses("primary", "md")}>
+              <Plus className="size-4" aria-hidden="true" />
+              Ajouter un équipement
+            </Link>
+          )}
         </div>
       </header>
 
@@ -227,10 +332,12 @@ export default function DashboardPage() {
             title="Aucun équipement dans le parc"
             description="Ajoutez le premier équipement, ou importez un fichier, pour voir ici sa répartition et son activité."
             action={
-              <Link to="/equipements" className={buttonClasses("primary", "md")}>
-                <Plus className="size-4" aria-hidden="true" />
-                Ajouter un équipement
-              </Link>
+              can("equipment:write") ? (
+                <Link to="/equipements/nouveau" className={buttonClasses("primary", "md")}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  Ajouter un équipement
+                </Link>
+              ) : undefined
             }
           />
         </Card>
@@ -239,15 +346,23 @@ export default function DashboardPage() {
       {data && (
         <div className="flex flex-col gap-6">
           <KeyFigures data={data} />
+          <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+            <SituationCard data={data} />
+            <ValueCard data={data} />
+            <div className="lg:col-span-2 2xl:col-span-1">
+              <TopDepartmentsCard data={data} />
+            </div>
+          </div>
+          {data.inventories.ghostEquipments !== undefined && <GhostsCard count={data.inventories.ghostEquipments} />}
           <div className="grid gap-6 xl:grid-cols-3">
-            <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
+            <div className={`flex min-w-0 flex-col gap-6 ${showActivity ? "xl:col-span-2" : "xl:col-span-3"}`}>
               <div className="grid gap-6 md:grid-cols-2">
                 <StatusCard data={data} />
                 <CategoryCard data={data} />
               </div>
               <AssignmentsCard data={data} />
             </div>
-            <ActivityCard />
+            {showActivity && <ActivityCard />}
           </div>
         </div>
       )}

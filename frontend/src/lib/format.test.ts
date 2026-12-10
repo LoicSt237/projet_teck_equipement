@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatFcfa, formatNumber, formatRelative, percent } from "./format";
+import { formatDate, formatFcfa, formatNumber, formatRelative, percent, pluralize } from "./format";
 
 const NOW = Date.parse("2026-11-04T09:00:00.000Z");
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
@@ -46,6 +46,19 @@ describe("formatRelative", () => {
   it("une date future est aussi lisible (échéance)", () => {
     expect(formatRelative(new Date(NOW + 2 * DAY).toISOString(), NOW)).toBe("après-demain");
     expect(formatRelative(new Date(NOW + 4 * DAY).toISOString(), NOW)).toBe("dans 4 jours");
+  });
+});
+
+describe("pluralize", () => {
+  it("zéro et un au singulier, au-delà au pluriel (règle française)", () => {
+    expect(pluralize(0, "équipement")).toBe("0 équipement");
+    expect(pluralize(1, "équipement")).toBe("1 équipement");
+    expect(plain(pluralize(2, "équipement"))).toBe("2 équipements");
+    expect(plain(pluralize(1200, "équipement"))).toBe("1 200 équipements");
+  });
+  it("accepte un pluriel irrégulier", () => {
+    expect(pluralize(3, "cheval", "chevaux")).toBe("3 chevaux");
+    expect(pluralize(1, "cheval", "chevaux")).toBe("1 cheval");
   });
 });
 

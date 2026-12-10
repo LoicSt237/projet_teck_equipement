@@ -40,28 +40,41 @@ describe("coque d'application", () => {
     expect(bottom).toHaveClass("lg:hidden");
   });
 
-  it("la barre latérale liste toutes les destinations ; la barre basse en montre 4 + « Plus »", () => {
+  it("la barre latérale liste toutes les destinations ; la barre basse en montre 4 (scanner au centre) + « Plus »", () => {
     renderAt("/");
     const navs = screen.getAllByRole("navigation", { name: "Navigation principale" });
     const sidebar = navs.find((n) => n.closest("aside"))!;
     const bottom = navs.find((n) => !n.closest("aside"))!;
     expect(within(sidebar).getAllByRole("link")).toHaveLength(NAV_ITEMS.length);
-    expect(within(bottom).getAllByRole("link")).toHaveLength(NAV_ITEMS.filter((i) => i.primary).length);
+    expect(within(bottom).getAllByRole("link")).toHaveLength(4);
     expect(within(bottom).getByRole("button", { name: /Plus/ })).toBeInTheDocument();
   });
 
-  it("la barre basse n'abrège pas par une coupure : libellé court « Accueil », aucun libellé tronqué, césure en dernier recours", () => {
+  it("la barre basse place le scanner au centre et n'abrège pas par une coupure : libellés courts, aucun tronqué, césure en dernier recours", () => {
     renderAt("/");
     const bottom = screen.getAllByRole("navigation", { name: "Navigation principale" }).find((n) => !n.closest("aside"))!;
     const links = within(bottom).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Accueil", "Équipements", "Affectations", "Inventaires"]);
-    for (const link of links) {
+    // Ordre visuel : Accueil, Parc, Scanner (au milieu des cinq emplacements), Inventaires, puis « Plus ».
+    expect(links.map((l) => l.textContent)).toEqual(["Accueil", "Parc", "Scanner", "Inventaires"]);
+    const entries = within(bottom).getAllByRole("listitem");
+    expect(entries).toHaveLength(5);
+    expect(within(entries[2]).getByRole("link", { name: "Scanner" })).toBeInTheDocument();
+    expect(within(entries[4]).getByRole("button", { name: "Plus" })).toBeInTheDocument();
+    for (const link of links.filter((l) => l.textContent !== "Scanner")) {
       const label = link.querySelector("span")!;
       expect(label.className).not.toMatch(/truncate/);
       expect(label).toHaveAttribute("lang", "fr");
     }
-    // Le bouton « Plus » a une colonne plus étroite : les 4 destinations se partagent la largeur restante.
-    expect(within(bottom).getByRole("list").className).toMatch(/grid-cols-\[repeat\(4,minmax\(0,1fr\)\)_2\.75rem\]/);
+    // Les zones sûres (indicateur de geste, encoche en paysage) sont réservées.
+    expect(bottom.className).toContain("env(safe-area-inset-bottom)");
+    expect(bottom.className).toContain("env(safe-area-inset-left)");
+  });
+
+  it("le scanner reste à un geste depuis une fiche d'équipement", () => {
+    renderAt("/equipements/eq-1");
+    const bottom = screen.getAllByRole("navigation", { name: "Navigation principale" }).find((n) => !n.closest("aside"))!;
+    expect(within(bottom).getByRole("link", { name: "Scanner" })).toHaveAttribute("href", "/scanner");
+    expect(within(bottom).getByRole("link", { name: "Parc" })).toHaveAttribute("aria-current", "page");
   });
 
   it("marque l'entrée de navigation active de la page courante", () => {
@@ -75,9 +88,11 @@ describe("coque d'application", () => {
     renderAt("/");
     await userEvent.click(screen.getByRole("button", { name: /Plus/ }));
     const drawer = screen.getByRole("dialog", { name: "Navigation" });
-    for (const item of NAV_ITEMS.filter((i) => !i.primary)) {
+    // Tout ce que la barre basse ne montre pas (la barre : Accueil, Parc, Scanner, Inventaires).
+    for (const item of NAV_ITEMS.filter((i) => !["/", "/equipements", "/scanner", "/inventaires"].includes(i.to))) {
       expect(within(drawer).getByRole("link", { name: item.label })).toBeInTheDocument();
     }
+    expect(within(drawer).queryByRole("link", { name: "Scanner" })).not.toBeInTheDocument();
   });
 
   it("le sélecteur de thème change le thème appliqué et le mémorise", async () => {

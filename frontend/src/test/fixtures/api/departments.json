@@ -1,0 +1,71 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "7120329b-6e6a-4a38-a326-b2eb1e9e0a0d",
+      "name": "Direction",
+      "description": "Département Direction",
+      "isActive": true,
+      "createdAt": "2026-11-09T14:01:47.425Z",
+      "updatedAt": "2026-11-09T14:01:47.425Z",
+      "_count": {
+        "positions": 2,
+        "users": 1
+      }
+    },
+    {
+      "id": "04192a91-bbd5-42ee-b5d8-d2de30823478",
+      "name": "Finance",
+      "description": "Département Finance",
+      "isActive": true,
+      "createdAt": "2026-11-09T14:01:47.488Z",
+      "updatedAt": "2026-11-09T14:01:47.488Z",
+      "_count": {
+        "positions": 2,
+        "users": 1
+      }
+    },
+    {
+      "id": "86423fa2-df70-4f34-8865-96844fbf3c15",
+      "name": "Informatique",
+      "description": "Département Informatique",
+      "isActive": true,
+      "createdAt": "2026-11-09T14:01:47.472Z",
+      "updatedAt": "2026-11-09T14:01:47.472Z",
+      "_count": {
+        "positions": 3,
+        "users": 2
+      }
+    },
+    {
+      "id": "cdf6e69b-73ad-472a-9cdb-b659f56ad45c",
+      "name": "Logistique",
+      "description": "Département Logistique",
+      "isActive": true,
+      "createdAt": "2026-11-09T14:01:47.505Z",
+      "updatedAt": "2026-11-09T14:01:47.505Z",
+      "_count": {
+        "positions": 2,
+        "users": 1
+      }
+    },
+    {
+      "id": "a19037ee-4f24-4173-b6cc-e66730ecabde",
+      "name": "Ressources humaines",
+      "description": "Département Ressources humaines",
+      "isActive": true,
+      "createdAt": "2026-11-09T14:01:47.498Z",
+      "updatedAt": "2026-11-09T14:01:47.498Z",
+      "_count": {
+        "positions": 1,
+        "users": 1
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 5,
+    "totalPages": 1
+  }
+}

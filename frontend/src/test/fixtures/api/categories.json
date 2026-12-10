@@ -1,0 +1,65 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "4644f1e4-b576-432b-86ce-a9e2ef3f36ba",
+      "name": "Écrans",
+      "nameKey": "écrans",
+      "description": "Moniteurs et écrans de salle",
+      "createdAt": "2026-11-09T14:01:47.715Z",
+      "updatedAt": "2026-11-09T14:01:47.715Z",
+      "equipmentCount": 9
+    },
+    {
+      "id": "c0c1ce4d-6806-4421-b315-c762249ab2ab",
+      "name": "Ordinateurs portables",
+      "nameKey": "ordinateurs portables",
+      "description": "Postes de travail mobiles",
+      "createdAt": "2026-11-09T14:01:47.708Z",
+      "updatedAt": "2026-11-09T14:01:47.708Z",
+      "equipmentCount": 17
+    },
+    {
+      "id": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+      "name": "Périphériques",
+      "nameKey": "périphériques",
+      "description": "Claviers, souris, casques",
+      "createdAt": "2026-11-09T14:01:47.729Z",
+      "updatedAt": "2026-11-09T14:01:47.729Z",
+      "equipmentCount": 8
+    },
+    {
+      "id": "ae33733c-0675-4906-8180-7e339e2114c5",
+      "name": "Réseau",
+      "nameKey": "réseau",
+      "description": "Commutateurs, routeurs et bornes",
+      "createdAt": "2026-11-09T14:01:47.722Z",
+      "updatedAt": "2026-11-09T14:01:47.722Z",
+      "equipmentCount": 9
+    },
+    {
+      "id": "62479c97-792e-4f18-85d0-8d613b36ac81",
+      "name": "Serveurs",
+      "nameKey": "serveurs",
+      "description": "Serveurs physiques et baies",
+      "createdAt": "2026-11-09T14:01:47.718Z",
+      "updatedAt": "2026-11-09T14:01:47.718Z",
+      "equipmentCount": 9
+    },
+    {
+      "id": "20c59206-01f9-4bc6-b899-bb21f0835252",
+      "name": "Téléphonie",
+      "nameKey": "téléphonie",
+      "description": "Téléphones fixes et mobiles",
+      "createdAt": "2026-11-09T14:01:47.725Z",
+      "updatedAt": "2026-11-09T14:01:47.725Z",
+      "equipmentCount": 8
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 6,
+    "totalPages": 1
+  }
+}

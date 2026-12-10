@@ -1,0 +1,183 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "bc2d99f0-c472-41ff-b1a8-d4da92b55d9f",
+      "email": "auditeur@demo.local",
+      "role": "AUDITEUR",
+      "isActive": true,
+      "firstName": "Fatou",
+      "lastName": "Camara",
+      "phone": null,
+      "country": null,
+      "departmentId": "04192a91-bbd5-42ee-b5d8-d2de30823478",
+      "positionId": "fdc59889-9e9d-4d48-af7a-740275323e9b",
+      "createdAt": "2026-11-09T14:01:47.692Z",
+      "updatedAt": "2026-11-09T14:01:47.692Z",
+      "department": {
+        "id": "04192a91-bbd5-42ee-b5d8-d2de30823478",
+        "name": "Finance"
+      },
+      "position": {
+        "id": "fdc59889-9e9d-4d48-af7a-740275323e9b",
+        "name": "Comptable"
+      },
+      "avatarUrl": null
+    },
+    {
+      "id": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "email": "admin@demo.local",
+      "role": "ADMIN",
+      "isActive": true,
+      "firstName": "Awa",
+      "lastName": "Diallo",
+      "phone": null,
+      "country": null,
+      "departmentId": "7120329b-6e6a-4a38-a326-b2eb1e9e0a0d",
+      "positionId": "ba3adafc-0b9b-4e24-aef0-305e996f4ccd",
+      "createdAt": "2026-11-09T14:01:47.674Z",
+      "updatedAt": "2026-11-09T14:01:47.674Z",
+      "department": {
+        "id": "7120329b-6e6a-4a38-a326-b2eb1e9e0a0d",
+        "name": "Direction"
+      },
+      "position": {
+        "id": "ba3adafc-0b9b-4e24-aef0-305e996f4ccd",
+        "name": "Directeur général"
+      },
+      "avatarUrl": null
+    },
+    {
+      "id": "250e8daf-3271-4d9e-a553-50a3a1b66f2b",
+      "email": "employe@demo.local",
+      "role": "EMPLOYE",
+      "isActive": true,
+      "firstName": "Ibrahim",
+      "lastName": "Konaté",
+      "phone": null,
+      "country": null,
+      "departmentId": "86423fa2-df70-4f34-8865-96844fbf3c15",
+      "positionId": "7cb6f87e-88c6-4f5f-a4d4-006c85574b03",
+      "createdAt": "2026-11-09T14:01:47.696Z",
+      "updatedAt": "2026-11-09T14:01:47.696Z",
+      "department": {
+        "id": "86423fa2-df70-4f34-8865-96844fbf3c15",
+        "name": "Informatique"
+      },
+      "position": {
+        "id": "7cb6f87e-88c6-4f5f-a4d4-006c85574b03",
+        "name": "Administrateur systèmes"
+      },
+      "avatarUrl": null
+    },
+    {
+      "id": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "email": "employe3@demo.local",
+      "role": "EMPLOYE",
+      "isActive": true,
+      "firstName": "Samuel",
+      "lastName": "Mensah",
+      "phone": null,
+      "country": null,
+      "departmentId": "cdf6e69b-73ad-472a-9cdb-b659f56ad45c",
+      "positionId": "eaae9457-d624-4b2d-91b2-0b8c8e154f84",
+      "createdAt": "2026-11-09T14:01:47.705Z",
+      "updatedAt": "2026-11-09T14:01:47.705Z",
+      "department": {
+        "id": "cdf6e69b-73ad-472a-9cdb-b659f56ad45c",
+        "name": "Logistique"
+      },
+      "position": {
+        "id": "eaae9457-d624-4b2d-91b2-0b8c8e154f84",
+        "name": "Magasinier"
+      },
+      "avatarUrl": null
+    },
+    {
+      "id": "17f67376-fb6f-4963-8691-2f87281f86d7",
+      "email": "employe2@demo.local",
+      "role": "EMPLOYE",
+      "isActive": true,
+      "firstName": "Aïcha",
+      "lastName": "Sow",
+      "phone": null,
+      "country": null,
+      "departmentId": "a19037ee-4f24-4173-b6cc-e66730ecabde",
+      "positionId": "35cdbf91-cb12-43d2-b988-612200267af2",
+      "createdAt": "2026-11-09T14:01:47.700Z",
+      "updatedAt": "2026-11-09T14:01:47.700Z",
+      "department": {
+        "id": "a19037ee-4f24-4173-b6cc-e66730ecabde",
+        "name": "Ressources humaines"
+      },
+      "position": {
+        "id": "35cdbf91-cb12-43d2-b988-612200267af2",
+        "name": "Chargé de recrutement"
+      },
+      "avatarUrl": null
+    },
+    {
+      "id": "4f0511b2-4b4e-44ee-acdc-e4d743b54321",
+      "email": "live.mw9edigg@demo.local",
+      "role": "EMPLOYE",
+      "isActive": true,
+      "firstName": "Live",
+      "lastName": "Testeur",
+      "phone": null,
+      "country": null,
+      "departmentId": null,
+      "positionId": null,
+      "createdAt": "2026-11-09T15:09:55.929Z",
+      "updatedAt": "2026-11-09T15:09:55.929Z",
+      "department": null,
+      "position": null,
+      "avatarUrl": null
+    },
+    {
+      "id": "d28000c9-4e57-448f-a536-803ffc84eb08",
+      "email": "live.mw9egl8l@demo.local",
+      "role": "EMPLOYE",
+      "isActive": true,
+      "firstName": "Live",
+      "lastName": "Testeur",
+      "phone": null,
+      "country": null,
+      "departmentId": null,
+      "positionId": null,
+      "createdAt": "2026-11-09T15:12:15.230Z",
+      "updatedAt": "2026-11-09T15:12:15.230Z",
+      "department": null,
+      "position": null,
+      "avatarUrl": null
+    },
+    {
+      "id": "80847531-375a-4c42-82c6-ed68df62ab5c",
+      "email": "responsable@demo.local",
+      "role": "RESPONSABLE",
+      "isActive": true,
+      "firstName": "Moussa",
+      "lastName": "Traoré",
+      "phone": null,
+      "country": null,
+      "departmentId": "86423fa2-df70-4f34-8865-96844fbf3c15",
+      "positionId": "7cb6f87e-88c6-4f5f-a4d4-006c85574b03",
+      "createdAt": "2026-11-09T14:01:47.688Z",
+      "updatedAt": "2026-11-09T14:01:47.688Z",
+      "department": {
+        "id": "86423fa2-df70-4f34-8865-96844fbf3c15",
+        "name": "Informatique"
+      },
+      "position": {
+        "id": "7cb6f87e-88c6-4f5f-a4d4-006c85574b03",
+        "name": "Administrateur systèmes"
+      },
+      "avatarUrl": null
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 8,
+    "totalPages": 1
+  }
+}

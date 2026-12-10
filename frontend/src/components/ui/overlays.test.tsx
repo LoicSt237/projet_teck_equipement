@@ -102,6 +102,15 @@ describe("Modale de confirmation : focus initial", () => {
   });
 });
 
+describe("Tabs : pas de barre de défilement verticale parasite", () => {
+  it("la liste d'onglets défile horizontalement seulement (le dépassement d'un pixel des onglets est masqué)", async () => {
+    const { Tabs } = await import("./Tabs");
+    render(<Tabs label="Sections" value="a" onValueChange={() => {}} items={[{ value: "a", label: "A", content: <p>A</p> }]} />);
+    const list = screen.getByRole("tablist");
+    expect(list).toHaveClass("overflow-x-auto", "overflow-y-hidden");
+  });
+});
+
 describe("Menu", () => {
   const onEdit = vi.fn();
   const onDelete = vi.fn();

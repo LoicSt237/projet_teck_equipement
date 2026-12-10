@@ -16,6 +16,7 @@ import { createEquipmentModule } from "./modules/equipment";
 import { createImportExportModule } from "./modules/import-export";
 import { createInventoriesModule } from "./modules/inventories";
 import { createOrganizationModule } from "./modules/organization";
+import { createPurgeModule } from "./modules/purge";
 import { createPublicSheetModule } from "./modules/public-sheet";
 import { createUsersModule } from "./modules/users";
 
@@ -50,6 +51,8 @@ export function createApp({ config, db, storage, checkDb, logger = consoleLogger
     cors({
       origin: config.CORS_ORIGIN ? config.CORS_ORIGIN.split(",").map((o) => o.trim()) : false,
       credentials: true,
+      // Sans cela, le navigateur masque ces en-têtes au frontend (téléchargement d'un export : nom du fichier et nombre de lignes).
+      exposedHeaders: ["Content-Disposition", "X-Total-Count"],
     }),
   );
   app.use(express.json({ limit: "1mb" }));
@@ -139,10 +142,12 @@ export function createApp({ config, db, storage, checkDb, logger = consoleLogger
     audit,
     equipment: equipment.service,
     users: users.service,
+    organization: organization.service,
+    assignments: assignments.service,
     authenticate: authenticateRequests,
   });
 
-  const dashboard = createDashboardModule({ db, authenticate: authenticateRequests });
+  const dashboard = createDashboardModule({ db, authenticate: authenticateRequests, ghostCount: () => inventories.service.ghostCount() });
 
   // Consultation seule du journal ; les noms des auteurs viennent de `users` par un résolveur injecté.
   const auditLogs = createAuditQueryModule({
@@ -158,7 +163,10 @@ export function createApp({ config, db, storage, checkDb, logger = consoleLogger
     publicLimiter: limiters.publicSheet,
   });
 
+  const purge = createPurgeModule({ db, audit, authenticate: authenticateRequests, limiter: limiters.auth });
+
   app.use(auth.router);
+  app.use(purge.router);
   app.use(users.router);
   app.use(organization.router);
   app.use(importExport.router);

@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "data": {
+    "id": "044dc65a-810a-4994-b2da-9e87b464333b",
+    "name": "Clavier Logitech 20",
+    "serialNumber": "DEMO-0020",
+    "categoryId": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+    "supplierId": "79dd309d-933d-4a4b-926a-f691339789e4",
+    "brand": "Logitech",
+    "model": "MX Keys",
+    "barcode": null,
+    "location": "Siège - Étage 1",
+    "purchaseDate": "2025-09-06T00:00:00.000Z",
+    "warrantyEndDate": "2027-09-06T00:00:00.000Z",
+    "notes": null,
+    "status": "AVAILABLE",
+    "condition": "FONCTIONNEL",
+    "commissionedAt": "2025-10-06T00:00:00.000Z",
+    "decommissionedAt": null,
+    "createdAt": "2025-10-06T00:00:00.000Z",
+    "updatedAt": "2026-11-09T14:01:47.846Z",
+    "category": {
+      "id": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+      "name": "Périphériques"
+    },
+    "supplier": {
+      "id": "79dd309d-933d-4a4b-926a-f691339789e4",
+      "name": "Logitech Pro"
+    },
+    "purchasePrice": 840,
+    "imageUrl": null,
+    "inventoryNumber": "INV-0020"
+  }
+}

@@ -167,3 +167,51 @@ describe("jetons d'accès", () => {
     expect(tokens.verifyAccessToken(token)).toBeNull();
   });
 });
+
+describe("changement de mot de passe", () => {
+  function withSetPassword(creds: Record<string, unknown> | null) {
+    const ctx = setup(creds);
+    const setPassword = vi.fn().mockResolvedValue(undefined);
+    (ctx.users as Record<string, unknown>).setPassword = setPassword;
+    return { ...ctx, setPassword };
+  }
+
+  it("enregistre le nouveau mot de passe et révoque toutes les sessions si aucun jeton courant n'est fourni", async () => {
+    const { service, setPassword, repository, audit } = withSetPassword(account());
+    await service.changePassword("u1", { currentPassword: "Secret!2024", newPassword: "Nouveau!2026x" });
+    expect(setPassword).toHaveBeenCalledWith("u1", "Nouveau!2026x");
+    expect(repository.revokeAllForUser).toHaveBeenCalledWith("u1");
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: "PASSWORD_CHANGED", actorId: "u1" }));
+  });
+
+  it("conserve la session courante : révoque les autres par empreinte du jeton fourni", async () => {
+    const { service, repository } = withSetPassword(account());
+    (repository as Record<string, unknown>).revokeAllExcept = vi.fn().mockResolvedValue(undefined);
+    await service.changePassword("u1", { currentPassword: "Secret!2024", newPassword: "Nouveau!2026x", refreshToken: "jeton-de-session-en-cours" });
+    expect((repository as unknown as { revokeAllExcept: ReturnType<typeof vi.fn> }).revokeAllExcept).toHaveBeenCalledWith("u1", hashToken("jeton-de-session-en-cours"));
+    expect(repository.revokeAllForUser).not.toHaveBeenCalled();
+  });
+
+  it("mot de passe actuel faux : 401 INVALID_CURRENT_PASSWORD, rien d'enregistré, échec journalisé", async () => {
+    const { service, setPassword, audit } = withSetPassword(account());
+    expect(await failure(service.changePassword("u1", { currentPassword: "faux", newPassword: "Nouveau!2026x" }))).toMatchObject({ status: 401, code: "INVALID_CURRENT_PASSWORD" });
+    expect(setPassword).not.toHaveBeenCalled();
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: "PASSWORD_CHANGE_FAILED" }));
+  });
+
+  it("compte introuvable ou désactivé : même erreur 401, rien d'enregistré", async () => {
+    for (const creds of [null, account({ isActive: false })]) {
+      const { service, setPassword } = withSetPassword(creds);
+      expect(await failure(service.changePassword("u1", { currentPassword: "Secret!2024", newPassword: "Nouveau!2026x" }))).toMatchObject({ status: 401, code: "INVALID_CURRENT_PASSWORD" });
+      expect(setPassword).not.toHaveBeenCalled();
+    }
+  });
+
+  it("ne consigne jamais de mot de passe dans le journal", async () => {
+    const { service, audit } = withSetPassword(account());
+    await service.changePassword("u1", { currentPassword: "Secret!2024", newPassword: "Nouveau!2026x" });
+    const dump = JSON.stringify(audit.record.mock.calls);
+    expect(dump).not.toContain("Secret!2024");
+    expect(dump).not.toContain("Nouveau!2026x");
+  });
+});

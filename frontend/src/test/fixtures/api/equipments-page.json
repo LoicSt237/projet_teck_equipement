@@ -1,0 +1,197 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "962826e7-7198-4941-aeab-157152ae02a9",
+      "name": "Commutateur Cisco 60",
+      "serialNumber": "DEMO-0060",
+      "categoryId": "ae33733c-0675-4906-8180-7e339e2114c5",
+      "supplierId": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+      "brand": "Cisco",
+      "model": "Catalyst 9200",
+      "barcode": null,
+      "location": "Siège - Étage 1",
+      "purchaseDate": "2026-09-01T00:00:00.000Z",
+      "warrantyEndDate": "2028-08-31T00:00:00.000Z",
+      "notes": null,
+      "status": "ASSIGNED",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2026-10-01T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:48.020Z",
+      "category": {
+        "id": "ae33733c-0675-4906-8180-7e339e2114c5",
+        "name": "Réseau"
+      },
+      "supplier": {
+        "id": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+        "name": "Cisco Partenaire"
+      },
+      "purchasePrice": 1920,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0060"
+    },
+    {
+      "id": "2efea584-4111-4817-a01c-b43d6d591d78",
+      "name": "Serveur PowerEdge 59",
+      "serialNumber": "DEMO-0059",
+      "categoryId": "62479c97-792e-4f18-85d0-8d613b36ac81",
+      "supplierId": "da920a03-e4d6-4059-a4d7-b4683f2046f0",
+      "brand": "Dell",
+      "model": "PowerEdge R650",
+      "barcode": null,
+      "location": "Salle serveurs",
+      "purchaseDate": "2026-08-23T00:00:00.000Z",
+      "warrantyEndDate": "2028-08-22T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2026-09-22T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-09-22T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:48.016Z",
+      "category": {
+        "id": "62479c97-792e-4f18-85d0-8d613b36ac81",
+        "name": "Serveurs"
+      },
+      "supplier": {
+        "id": "da920a03-e4d6-4059-a4d7-b4683f2046f0",
+        "name": "Dell Technologies"
+      },
+      "purchasePrice": 1783,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0059"
+    },
+    {
+      "id": "d698981e-302c-4a66-bf4b-0ebac3c03a35",
+      "name": "Écran Dell UltraSharp 58",
+      "serialNumber": "DEMO-0058",
+      "categoryId": "4644f1e4-b576-432b-86ce-a9e2ef3f36ba",
+      "supplierId": "da920a03-e4d6-4059-a4d7-b4683f2046f0",
+      "brand": "Dell",
+      "model": "U2723QE",
+      "barcode": null,
+      "location": "Entrepôt",
+      "purchaseDate": "2026-08-14T00:00:00.000Z",
+      "warrantyEndDate": "2028-08-13T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2026-09-13T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-09-13T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:48.012Z",
+      "category": {
+        "id": "4644f1e4-b576-432b-86ce-a9e2ef3f36ba",
+        "name": "Écrans"
+      },
+      "supplier": {
+        "id": "da920a03-e4d6-4059-a4d7-b4683f2046f0",
+        "name": "Dell Technologies"
+      },
+      "purchasePrice": 1646,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0058"
+    },
+    {
+      "id": "c2571ed3-e55c-4b7c-bbc4-f689608b20d4",
+      "name": "Portable HP EliteBook 57",
+      "serialNumber": "DEMO-0057",
+      "categoryId": "c0c1ce4d-6806-4421-b315-c762249ab2ab",
+      "supplierId": "d818e9ea-f591-4e85-8ae8-f4ba2d52dfd7",
+      "brand": "HP",
+      "model": "EliteBook 840",
+      "barcode": null,
+      "location": "Siège - Étage 2",
+      "purchaseDate": "2026-08-05T00:00:00.000Z",
+      "warrantyEndDate": "2028-08-04T00:00:00.000Z",
+      "notes": null,
+      "status": "ASSIGNED",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2026-09-04T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-09-04T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:48.008Z",
+      "category": {
+        "id": "c0c1ce4d-6806-4421-b315-c762249ab2ab",
+        "name": "Ordinateurs portables"
+      },
+      "supplier": {
+        "id": "d818e9ea-f591-4e85-8ae8-f4ba2d52dfd7",
+        "name": "HP Afrique"
+      },
+      "purchasePrice": 1509,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0057"
+    },
+    {
+      "id": "1f733581-bf05-45fe-91b9-effe7acc8320",
+      "name": "Portable Dell Latitude 56",
+      "serialNumber": "DEMO-0056",
+      "categoryId": "c0c1ce4d-6806-4421-b315-c762249ab2ab",
+      "supplierId": "da920a03-e4d6-4059-a4d7-b4683f2046f0",
+      "brand": "Dell",
+      "model": "Latitude 7440",
+      "barcode": null,
+      "location": "Siège - Étage 1",
+      "purchaseDate": "2026-07-27T00:00:00.000Z",
+      "warrantyEndDate": "2028-07-26T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2026-08-26T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-08-26T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:48.004Z",
+      "category": {
+        "id": "c0c1ce4d-6806-4421-b315-c762249ab2ab",
+        "name": "Ordinateurs portables"
+      },
+      "supplier": {
+        "id": "da920a03-e4d6-4059-a4d7-b4683f2046f0",
+        "name": "Dell Technologies"
+      },
+      "purchasePrice": 1372,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0056"
+    },
+    {
+      "id": "e6dbffdc-41e7-4508-855e-3404bedd406a",
+      "name": "Clavier Logitech 55",
+      "serialNumber": "DEMO-0055",
+      "categoryId": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+      "supplierId": "79dd309d-933d-4a4b-926a-f691339789e4",
+      "brand": "Logitech",
+      "model": "MX Keys",
+      "barcode": null,
+      "location": "Salle serveurs",
+      "purchaseDate": "2026-07-18T00:00:00.000Z",
+      "warrantyEndDate": "2028-07-17T00:00:00.000Z",
+      "notes": null,
+      "status": "IN_MAINTENANCE",
+      "condition": "NON_FONCTIONNEL",
+      "commissionedAt": "2026-08-17T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-08-17T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:48.001Z",
+      "category": {
+        "id": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+        "name": "Périphériques"
+      },
+      "supplier": {
+        "id": "79dd309d-933d-4a4b-926a-f691339789e4",
+        "name": "Logitech Pro"
+      },
+      "purchasePrice": 1235,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0055"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 6,
+    "total": 60,
+    "totalPages": 10
+  }
+}

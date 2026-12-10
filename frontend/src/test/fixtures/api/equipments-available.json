@@ -1,0 +1,166 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "044dc65a-810a-4994-b2da-9e87b464333b",
+      "name": "Clavier Logitech 20",
+      "serialNumber": "DEMO-0020",
+      "categoryId": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+      "supplierId": "79dd309d-933d-4a4b-926a-f691339789e4",
+      "brand": "Logitech",
+      "model": "MX Keys",
+      "barcode": null,
+      "location": "Siège - Étage 1",
+      "purchaseDate": "2025-09-06T00:00:00.000Z",
+      "warrantyEndDate": "2027-09-06T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2025-10-06T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2025-10-06T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:47.846Z",
+      "category": {
+        "id": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+        "name": "Périphériques"
+      },
+      "supplier": {
+        "id": "79dd309d-933d-4a4b-926a-f691339789e4",
+        "name": "Logitech Pro"
+      },
+      "purchasePrice": 840,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0020"
+    },
+    {
+      "id": "a7ac43e5-859d-4ee2-a249-9d1b2dac255b",
+      "name": "Clavier Logitech 41",
+      "serialNumber": "DEMO-0041",
+      "categoryId": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+      "supplierId": "79dd309d-933d-4a4b-926a-f691339789e4",
+      "brand": "Logitech",
+      "model": "MX Keys",
+      "barcode": null,
+      "location": "Siège - Étage 2",
+      "purchaseDate": "2026-03-14T00:00:00.000Z",
+      "warrantyEndDate": "2028-03-13T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2026-04-13T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-04-13T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:47.944Z",
+      "category": {
+        "id": "b7a13563-202e-4dc1-9d33-ac950cdfda2d",
+        "name": "Périphériques"
+      },
+      "supplier": {
+        "id": "79dd309d-933d-4a4b-926a-f691339789e4",
+        "name": "Logitech Pro"
+      },
+      "purchasePrice": 1517,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0041"
+    },
+    {
+      "id": "780ac5a8-cc40-4886-aca0-c04b35da26fa",
+      "name": "Commutateur Cisco 04",
+      "serialNumber": "DEMO-0004",
+      "categoryId": "ae33733c-0675-4906-8180-7e339e2114c5",
+      "supplierId": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+      "brand": "Cisco",
+      "model": "Catalyst 9200",
+      "barcode": null,
+      "location": "Siège - Étage 1",
+      "purchaseDate": "2025-04-15T00:00:00.000Z",
+      "warrantyEndDate": "2027-04-15T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2025-05-15T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2025-05-15T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:47.778Z",
+      "category": {
+        "id": "ae33733c-0675-4906-8180-7e339e2114c5",
+        "name": "Réseau"
+      },
+      "supplier": {
+        "id": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+        "name": "Cisco Partenaire"
+      },
+      "purchasePrice": 848,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0004"
+    },
+    {
+      "id": "d7697f2f-84fd-40b5-a84a-79900a11a322",
+      "name": "Commutateur Cisco 25",
+      "serialNumber": "DEMO-0025",
+      "categoryId": "ae33733c-0675-4906-8180-7e339e2114c5",
+      "supplierId": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+      "brand": "Cisco",
+      "model": "Catalyst 9200",
+      "barcode": null,
+      "location": "Siège - Étage 2",
+      "purchaseDate": "2025-10-21T00:00:00.000Z",
+      "warrantyEndDate": "2027-10-21T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2025-11-20T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2025-11-20T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:47.869Z",
+      "category": {
+        "id": "ae33733c-0675-4906-8180-7e339e2114c5",
+        "name": "Réseau"
+      },
+      "supplier": {
+        "id": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+        "name": "Cisco Partenaire"
+      },
+      "purchasePrice": 1525,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0025"
+    },
+    {
+      "id": "d77d7287-893d-4184-b5a9-990d48e993be",
+      "name": "Commutateur Cisco 32",
+      "serialNumber": "DEMO-0032",
+      "categoryId": "ae33733c-0675-4906-8180-7e339e2114c5",
+      "supplierId": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+      "brand": "Cisco",
+      "model": "Catalyst 9200",
+      "barcode": null,
+      "location": "Siège - Étage 1",
+      "purchaseDate": "2025-12-23T00:00:00.000Z",
+      "warrantyEndDate": "2027-12-23T00:00:00.000Z",
+      "notes": null,
+      "status": "AVAILABLE",
+      "condition": "FONCTIONNEL",
+      "commissionedAt": "2026-01-22T00:00:00.000Z",
+      "decommissionedAt": null,
+      "createdAt": "2026-01-22T00:00:00.000Z",
+      "updatedAt": "2026-11-09T14:01:47.899Z",
+      "category": {
+        "id": "ae33733c-0675-4906-8180-7e339e2114c5",
+        "name": "Réseau"
+      },
+      "supplier": {
+        "id": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+        "name": "Cisco Partenaire"
+      },
+      "purchasePrice": 2484,
+      "imageUrl": null,
+      "inventoryNumber": "INV-0032"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 5,
+    "total": 31,
+    "totalPages": 7
+  }
+}

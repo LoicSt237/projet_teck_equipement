@@ -26,6 +26,9 @@ function* walk(dir) {
 export function findHardcodedColors(text) {
   const violations = [];
   text.split(/\r?\n/).forEach((lineText, index) => {
+    // <meta name="theme-color"> ne peut pas lire un jeton CSS : sa valeur littérale est vérifiée par src/pwa/manifest.test.ts
+    // (elle doit égaler le jeton correspondant).
+    if (/<meta\s+name="theme-color"/.test(lineText)) return;
     // Ignore les ancres d'URL et identifiants (ex. href="#main") : un hexadécimal valide mais précédé d'un guillemet
     // seul est ambigu ; on ne signale que les valeurs de 3/4/6/8 chiffres hexadécimaux.
     for (const m of lineText.matchAll(HEX)) {

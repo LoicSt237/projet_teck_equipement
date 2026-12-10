@@ -31,5 +31,14 @@ export function formatRelative(iso: string, now: number): string {
   return formatDate(iso);
 }
 
+/** « 0 équipement », « 1 équipement », « 2 équipements » : en français, zéro et un restent au singulier. */
+export const pluralize = (count: number, singular: string, plural = `${singular}s`): string =>
+  `${formatNumber(count)} ${count > 1 ? plural : singular}`;
+
 /** Part d'un total en pourcentage entier, sans division par zéro. */
 export const percent = (part: number, total: number): number => (total > 0 ? Math.round((part / total) * 100) : 0);
+
+const dateTimeFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** « 4 nov. 2026, 09:00 » : date et heure du journal d'audit. */
+export const formatDateTime = (iso: string): string => dateTimeFormat.format(new Date(iso));

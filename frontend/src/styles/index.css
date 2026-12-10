@@ -100,3 +100,55 @@
     @apply animate-fade-in;
   }
 }
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Planche d'étiquettes (page /etiquettes) : aperçu à l'écran identique à la feuille A4 imprimée
+ * ---------------------------------------------------------------------------------------------------------------- */
+@layer components {
+  /* Défilement horizontal DANS la planche seulement : l'aperçu garde sa taille réelle, la page ne déborde jamais. */
+  .label-sheet {
+    overflow-x: auto;
+  }
+  .label-page {
+    width: 190mm;
+  }
+  .label-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 62mm);
+    gap: 2mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* QR noir sur blanc quel que soit le thème : un QR inversé n'est pas lu par tous les lecteurs. */
+  .label {
+    height: 36mm;
+    background: white;
+    color: black;
+    border-color: black;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  body {
+    background: white;
+  }
+  .label-sheet {
+    overflow: visible;
+  }
+  /* Pages fixes de 21 étiquettes : une étiquette n'est jamais coupée entre deux pages. */
+  .label-page {
+    break-after: page;
+    break-inside: avoid;
+  }
+  .label-page:last-child {
+    break-after: auto;
+  }
+  .label {
+    break-inside: avoid;
+  }
+}

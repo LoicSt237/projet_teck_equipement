@@ -13,12 +13,12 @@ const KEYS = {
   position: ["createdAt", "department", "departmentId", "description", "id", "name", "updatedAt"],
   category: ["createdAt", "description", "id", "name", "nameKey", "updatedAt"],
   supplier: ["address", "contact", "createdAt", "email", "id", "name", "phone", "updatedAt"],
-  equipment: ["barcode", "brand", "category", "categoryId", "commissionedAt", "condition", "createdAt", "decommissionedAt", "id", "imageUrl", "location", "model", "name", "notes", "purchaseDate", "purchasePrice", "serialNumber", "status", "supplier", "supplierId", "updatedAt", "warrantyEndDate"],
+  equipment: ["barcode", "brand", "category", "categoryId", "commissionedAt", "condition", "createdAt", "decommissionedAt", "id", "imageUrl", "inventoryNumber", "location", "model", "name", "notes", "purchaseDate", "purchasePrice", "serialNumber", "status", "supplier", "supplierId", "updatedAt", "warrantyEndDate"],
   assignment: ["assignedAt", "assignedById", "assigneeId", "assigneeName", "assigneeType", "conditionOnAssign", "createdAt", "endedAt", "equipmentId", "equipmentName", "expectedReturnAt", "id", "notes", "returnRecord", "serialNumber", "status", "updatedAt"],
   returnRecord: ["assignmentId", "condition", "id", "notes", "returnedAt", "returnedById"],
-  inventory: ["createdAt", "createdById", "endedAt", "id", "startedAt", "status", "title", "totals", "updatedAt"],
-  inventoryDetail: ["createdAt", "createdById", "createdByName", "endedAt", "id", "items", "startedAt", "status", "title", "totals", "updatedAt"],
-  inventoryItem: ["checkedAt", "equipmentId", "equipmentName", "found", "id", "note", "serialNumber"],
+  inventory: ["createdAt", "createdById", "departmentId", "endedAt", "id", "startedAt", "status", "title", "totals", "updatedAt"],
+  inventoryDetail: ["createdAt", "createdById", "createdByName", "departmentId", "departmentName", "endedAt", "id", "items", "startedAt", "status", "title", "totals", "updatedAt"],
+  inventoryItem: ["checkedAt", "equipmentId", "equipmentName", "expectedLocation", "found", "foundLocation", "id", "inventoryNumber", "note", "result", "serialNumber"],
   audit: ["action", "actorId", "actorName", "createdAt", "entity", "entityId", "id", "metadata", "module"],
 };
 const keysOf = (o: object) => Object.keys(o).sort();
@@ -51,7 +51,9 @@ describe("forme des réponses (alignée sur l'API actuelle)", () => {
 
   it("tableau de bord : même forme que /dashboard (équipements, affectations, inventaires, libellés, mise à jour)", () => {
     const d = mockDb.dashboard;
-    expect(keysOf(d)).toEqual(["assignments", "equipments", "inventories", "labels", "updatedAt"]);
+    expect(keysOf(d)).toEqual(["assignments", "equipments", "inventories", "labels", "overview", "updatedAt"]);
+    expect(keysOf(d.overview)).toEqual(["parkValue", "situation", "topDepartments"]);
+    expect(keysOf(d.overview.situation)).toEqual(["broken", "inMaintenance", "inService", "inStock", "retired", "toComplete"]);
     expect(keysOf(d.equipments)).toEqual(["byCategory", "byStatus", "total"]);
     expect(keysOf(d.assignments.byAssigneeType)).toEqual(["DEPARTMENT", "POSITION", "USER"]);
     expect(Object.keys(d.labels.status).sort()).toEqual(["AVAILABLE", "ASSIGNED", "A_COMPLETER", "IN_MAINTENANCE", "RETIRED"].sort());
@@ -140,7 +142,11 @@ describe("cohérence interne", () => {
   it("totaux d'inventaire = lignes ; une campagne clôturée a une date de fin", () => {
     for (const inv of db.inventoryDetails) {
       const found = inv.items.filter((i) => i.found).length;
-      expect(inv.totals).toEqual({ total: inv.items.length, found, missing: inv.items.length - found });
+      expect(inv.totals).toMatchObject({ total: inv.items.length, found, missing: inv.items.length - found });
+      // Détail : vérifiées + autre localisation = trouvées ; introuvables + non vérifiées = manquantes.
+      expect(inv.totals.verified + inv.totals.otherLocation).toBe(found);
+      expect(inv.totals.notFound + inv.totals.unverified).toBe(inv.items.length - found);
+      if (inv.status === "COMPLETED") expect(inv.totals.unverified).toBe(0);
       expect(inv.endedAt === null).toBe(inv.status === "IN_PROGRESS");
       for (const i of inv.items) if (i.found) expect(i.checkedAt).not.toBeNull();
     }
@@ -234,6 +240,19 @@ describe("cas limites présents dans les données", () => {
     expect(db.auditLogs.some((l) => l.action === "LOGIN_FAILED" && l.actorId === null)).toBe(true);
     expect(db.auditLogs.some((l) => l.metadata && typeof l.metadata.details === "object")).toBe(true);
     expect(db.auditLogs.some((l) => l.actorId && l.actorName === null)).toBe(true);
+  });
+
+  it("une garantie se termine toujours après l'achat, et après la mise en service quand elle est connue", () => {
+    for (const e of db.equipments) {
+      if (e.warrantyEndDate && e.purchaseDate) expect(Date.parse(e.warrantyEndDate), e.serialNumber).toBeGreaterThan(Date.parse(e.purchaseDate));
+    }
+  });
+
+  it("les garanties couvrent tous les cas : expirée, bientôt (≤ 90 jours) et en cours", () => {
+    const left = db.equipments.filter((e) => e.warrantyEndDate).map((e) => (Date.parse(e.warrantyEndDate!) - NOW) / 86_400_000);
+    expect(left.some((d) => d < 0)).toBe(true);
+    expect(left.some((d) => d >= 0 && d <= 90)).toBe(true);
+    expect(left.some((d) => d > 90)).toBe(true);
   });
 
   it("montant très élevé (alignement) et garanties à la fois valides et expirées", () => {

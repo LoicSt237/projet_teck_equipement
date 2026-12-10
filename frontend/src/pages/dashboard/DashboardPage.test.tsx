@@ -7,7 +7,7 @@ import { auditActionLabel } from "../../data/labels";
 import { mockDb } from "../../data/mock";
 import { MockDataProvider } from "../../data/providers";
 import type { MockDb } from "../../data/types";
-import { formatNumber } from "../../lib/format";
+import { formatFcfa, formatNumber } from "../../lib/format";
 import { ThemeProvider } from "../../theme/ThemeProvider";
 import DashboardPage from "./DashboardPage";
 
@@ -37,6 +37,45 @@ const ready = async (path?: string, db?: MockDb) => {
 const kpis = mockDb.dashboard;
 /** La carte (conteneur arrondi) qui porte un titre donné. */
 const cardOf = (title: string) => screen.getByRole("heading", { name: title }).closest("div.rounded-lg") as HTMLElement;
+
+describe("Tableau de bord — vue d'ensemble", () => {
+  it("la somme des groupes de situation égale le total, dans les données et à l'écran", async () => {
+    const { situation } = kpis.overview;
+    expect(Object.values(situation).reduce((a, b) => a + b, 0)).toBe(kpis.equipments.total);
+    await ready();
+    const card = cardOf("Équipements");
+    const list = within(card).getByRole("list", { name: "Répartition par situation" });
+    for (const [label, key] of [["En service", "inService"], ["En stock", "inStock"], ["En maintenance", "inMaintenance"], ["En panne", "broken"]] as const) {
+      const row = within(list).getByText(label).closest("li")!;
+      expect(within(row).getByText(formatNumber(situation[key]))).toBeInTheDocument();
+    }
+    expect(within(card).getByText(new RegExp(`^${formatNumber(kpis.equipments.total)}`))).toBeInTheDocument();
+  });
+
+  it("valeur du parc : montant en FCFA, précisé « sans amortissement », équipements sans prix signalés", async () => {
+    await ready();
+    const card = cardOf("Valeur du parc");
+    // Les espaces de milliers et celle avant l'unité sont insécables : on compare le texte avec des espaces simples.
+    const plain = (text: string) => text.split(String.fromCharCode(0x00a0)).join(" ").split(String.fromCharCode(0x202f)).join(" ");
+    const amount = plain(formatFcfa(kpis.overview.parkValue.total));
+    expect(within(card).getByText((_, el) => el?.tagName === "P" && plain(el.textContent ?? "") === amount)).toBeInTheDocument();
+    expect(within(card).getByText("Valeur d'achat, sans amortissement.")).toBeInTheDocument();
+    if (kpis.overview.parkValue.unpricedCount > 0) expect(within(card).getByText(/sans prix d'achat/)).toBeInTheDocument();
+  });
+
+  it("services : classement par nombre d'équipements, et aucun montant de maintenance affiché", async () => {
+    await ready();
+    const card = cardOf("Services qui utilisent le plus d'équipements");
+    for (const d of kpis.overview.topDepartments) expect(within(card).getByRole("meter", { name: d.name })).toHaveAttribute("aria-valuenow", String(d.count));
+    expect(document.body).not.toHaveTextContent(/Maintenance ce mois/i);
+  });
+
+  it("aucun service ne détient d'équipement : message explicite, pas de ligne vide", async () => {
+    const db: MockDb = { ...mockDb, dashboard: { ...mockDb.dashboard, overview: { ...mockDb.dashboard.overview, topDepartments: [] } } };
+    await ready("/", db);
+    expect(within(cardOf("Services qui utilisent le plus d'équipements")).getByText("Aucun service n'utilise encore d'équipement.")).toBeInTheDocument();
+  });
+});
 
 describe("Tableau de bord — état nominal", () => {
   it("annonce le titre de la page et la date des données", async () => {
@@ -130,7 +169,7 @@ describe("Tableau de bord — état nominal", () => {
 
   it("les actions de la page : exporter (simulé) et ajouter un équipement", async () => {
     await ready();
-    expect(screen.getByRole("link", { name: "Ajouter un équipement" })).toHaveAttribute("href", "/equipements");
+    expect(screen.getByRole("link", { name: "Ajouter un équipement" })).toHaveAttribute("href", "/equipements/nouveau");
     await userEvent.click(screen.getByRole("button", { name: "Exporter le parc" }));
     expect(await screen.findByText("Export du parc lancé (simulation)")).toBeInTheDocument();
   });

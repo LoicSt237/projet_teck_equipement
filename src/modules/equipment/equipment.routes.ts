@@ -45,6 +45,10 @@ export function createEquipmentRouter(service: EquipmentService, authenticate: R
     ok(res, await service.lookup(req.body.ids));
   });
 
+  router.get("/equipments/by-inventory-number/:number", authenticate, authorize("equipment:read"), async (req, res) => {
+    ok(res, await service.getByInventoryNumber(String(req.params.number)));
+  });
+
   router.patch("/equipments/status", authenticate, authorize("equipment:write"), validate({ body: batchStatusSchema }), async (req, res) => {
     ok(res, await service.batchStatus(req.body.ids, req.body.status, actorOf(req)));
   });

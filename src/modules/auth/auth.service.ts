@@ -5,12 +5,12 @@ import type { AuditRecorder } from "../audit";
 import type { UsersService } from "../users";
 import { hashToken, type TokenService } from "./auth.tokens";
 import type { AuthRepository } from "./auth.repository";
-import type { LoginInput, RegisterInput } from "./auth.schemas";
+import type { ChangePasswordInput, LoginInput, RegisterInput } from "./auth.schemas";
 
 export interface AuthDeps {
   repository: AuthRepository;
   tokens: TokenService;
-  users: Pick<UsersService, "registerEmployee" | "findCredentialsByEmail" | "findCredentialsById" | "get">;
+  users: Pick<UsersService, "registerEmployee" | "findCredentialsByEmail" | "findCredentialsById" | "setPassword" | "get">;
   audit: AuditRecorder;
   bcryptRounds: number;
   accessTokenTtl: string;
@@ -89,6 +89,24 @@ export function createAuthService({ repository, tokens, users, audit, bcryptRoun
       const credentials = await users.findCredentialsById(userId);
       if (!credentials) return { valid: await verifyAgainstDummy(password, bcryptRounds) };
       return { valid: await verifyPassword(password, credentials.passwordHash) };
+    },
+
+    /**
+     * Change le mot de passe de l'utilisateur connecté : vérifie l'actuel, enregistre le nouveau (haché), puis révoque les
+     * autres sessions (toutes si le jeton de la session en cours n'est pas fourni). Aucun mot de passe n'est journalisé.
+     */
+    async changePassword(userId: string, input: ChangePasswordInput) {
+      const credentials = await users.findCredentialsById(userId);
+      const valid = credentials?.isActive ? await verifyPassword(input.currentPassword, credentials.passwordHash) : await verifyAgainstDummy(input.currentPassword, bcryptRounds);
+      if (!credentials || !valid) {
+        await audit.record({ action: "PASSWORD_CHANGE_FAILED", module: "auth", entity: "User", entityId: userId, actorId: userId });
+        throw AppError.unauthorized("INVALID_CURRENT_PASSWORD", "Le mot de passe actuel est incorrect");
+      }
+      await users.setPassword(userId, input.newPassword);
+      if (input.refreshToken) await repository.revokeAllExcept(userId, hashToken(input.refreshToken));
+      else await repository.revokeAllForUser(userId);
+      await audit.record({ action: "PASSWORD_CHANGED", module: "auth", entity: "User", entityId: userId, actorId: userId });
+      return { changed: true };
     },
 
     /** Contrat `SessionRevoker` consommé par `users` (inversion de dépendance, D3). */

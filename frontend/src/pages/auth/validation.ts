@@ -4,7 +4,8 @@
  * Les messages sont rédigés pour l'utilisateur : ils disent quoi faire, sans le blâmer.
  */
 
-export type FieldErrors<K extends string> = Partial<Record<K, string>>;
+export type { FieldErrors } from "../../lib/useForm";
+import type { FieldErrors } from "../../lib/useForm";
 
 // Volontairement simple : le serveur reste l'autorité (zod .email()). Une forme « x@y.z » sans espace suffit côté client.
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

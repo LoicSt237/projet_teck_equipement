@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { actorOf, authenticatedOnly, publicRoute } from "../../shared/auth/middleware";
 import { ok } from "../../shared/response";
 import { validate } from "../../shared/validate";
-import { loginSchema, refreshSchema, registerSchema, verifyPasswordSchema } from "./auth.schemas";
+import { changePasswordSchema, loginSchema, refreshSchema, registerSchema, verifyPasswordSchema } from "./auth.schemas";
 import type { AuthService } from "./auth.service";
 
 /**
@@ -29,6 +29,17 @@ export function createAuthRouter(service: AuthService, deps: { authenticate: Req
     await service.logout(req.body.refreshToken);
     ok(res, { loggedOut: true });
   });
+
+  router.patch(
+    "/auth/password",
+    authenticate,
+    authenticatedOnly(),
+    authLimiter,
+    validate({ body: changePasswordSchema }),
+    async (req, res) => {
+      ok(res, await service.changePassword(actorOf(req).id, req.body));
+    },
+  );
 
   router.post(
     "/auth/verify-password",

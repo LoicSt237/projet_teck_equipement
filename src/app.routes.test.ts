@@ -42,10 +42,13 @@ describe("couverture des gardes sur l'application réelle (D4)", () => {
     );
   });
 
-  it("n'expose aucune route de purge ni d'écriture directe dans le journal d'audit", () => {
-    const labels = listRoutes(app).map(label);
-    expect(labels.filter((l) => /purge/i.test(l))).toEqual([]);
-    expect(labels.filter((l) => /audit/i.test(l) && !l.startsWith("GET"))).toEqual([]);
+  it("seules les cinq routes de vidage existent, toutes gardées par list:purge ; aucune écriture directe dans le journal d'audit", () => {
+    const routes = listRoutes(app);
+    expect(routes.filter((r) => /purge/i.test(r.path)).map(label).sort()).toEqual(
+      ["POST /equipments/purge", "POST /categories/purge", "POST /users/purge", "POST /departments/purge", "POST /positions/purge"].sort(),
+    );
+    expect(routes.filter((r) => /purge/i.test(r.path)).every((r) => r.guard === "list:purge")).toBe(true);
+    expect(routes.map(label).filter((l) => /audit/i.test(l) && !l.startsWith("GET"))).toEqual([]);
   });
 
   it("chaque action de la matrice utilisée par une route existe (garde nommée)", () => {

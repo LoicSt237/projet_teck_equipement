@@ -128,7 +128,7 @@ const platform = folder("platform", "Spec platform-foundation : format uniforme,
   }),
   req("Route inconnue → 404 ROUTE_NOT_FOUND", "GET", "/cette-route-n-existe-pas", { tests: T.err(404, "ROUTE_NOT_FOUND") }),
   req("Route inconnue sans jeton → 404 (pas 401)", "POST", "/audit-logs", { tests: T.err(404, "ROUTE_NOT_FOUND") }),
-  req("Aucune route de purge", "DELETE", "/purge", { token: "adminToken", tests: T.err(404, "ROUTE_NOT_FOUND") }),
+  req("Aucune route de vidage générale (seules les cinq listes ont la leur)", "DELETE", "/purge", { token: "adminToken", tests: T.err(404, "ROUTE_NOT_FOUND") }),
   req("JSON mal formé → 400 VALIDATION_ERROR", "POST", "/auth/login", {
     headers: [{ key: "Content-Type", value: "application/json" }],
     tests: T.err(400, "VALIDATION_ERROR"),
@@ -220,6 +220,47 @@ const auth = folder("auth", "Specs authentication : inscription, connexion indis
   req("Vérification du mot de passe sans jeton → 401", "POST", "/auth/verify-password", {
     body: { password: "{{testPassword}}" },
     tests: T.err(401, "UNAUTHORIZED"),
+  }),
+  req("Changement de mot de passe sans jeton → 401", "PATCH", "/auth/password", {
+    body: { currentPassword: "{{testPassword}}", newPassword: "Nouveau!Passe2026" },
+    tests: T.err(401, "UNAUTHORIZED"),
+  }),
+  req("Changement de mot de passe — actuel incorrect → 401", "PATCH", "/auth/password", {
+    token: "regToken",
+    body: { currentPassword: "faux-mot-de-passe", newPassword: "Nouveau!Passe2026" },
+    tests: T.err(401, "INVALID_CURRENT_PASSWORD"),
+  }),
+  req("Changement de mot de passe — nouveau trop court → 400", "PATCH", "/auth/password", {
+    token: "regToken",
+    body: { currentPassword: "{{testPassword}}", newPassword: "court" },
+    tests: T.err(400, "VALIDATION_ERROR"),
+  }),
+  req("Changement de mot de passe — identique à l'actuel → 400", "PATCH", "/auth/password", {
+    token: "regToken",
+    body: { currentPassword: "{{testPassword}}", newPassword: "{{testPassword}}" },
+    tests: T.err(400, "VALIDATION_ERROR"),
+  }),
+  req("Changement de mot de passe → 200, session courante conservée", "PATCH", "/auth/password", {
+    token: "regToken",
+    body: { currentPassword: "{{testPassword}}", newPassword: "Nouveau!Passe2026", refreshToken: "{{regRefresh}}" },
+    tests: [T.status(200), T.check("changé", ["pm.expect(body.data.changed).to.eql(true);"])],
+  }),
+  req("Connexion avec l'ancien mot de passe → 401", "POST", "/auth/login", {
+    body: { email: "{{regEmail}}", password: "{{testPassword}}" },
+    tests: T.err(401, "INVALID_CREDENTIALS"),
+  }),
+  req("Connexion avec le nouveau mot de passe → 200", "POST", "/auth/login", {
+    body: { email: "{{regEmail}}", password: "Nouveau!Passe2026" },
+    tests: [T.status(200)],
+  }),
+  req("Le jeton de la session courante reste valide après le changement", "POST", "/auth/refresh", {
+    body: { refreshToken: "{{regRefresh}}" },
+    tests: [T.status(200)],
+  }),
+  req("Remettre le mot de passe d'origine → 200", "PATCH", "/auth/password", {
+    token: "regToken",
+    body: { currentPassword: "Nouveau!Passe2026", newPassword: "{{testPassword}}", refreshToken: "{{regRefresh}}" },
+    tests: [T.status(200)],
   }),
   req("Déconnexion → jeton révoqué", "POST", "/auth/logout", {
     body: { refreshToken: "{{regRefresh}}" },
@@ -743,6 +784,16 @@ const equipment = folder("equipment", "Specs equipment-catalog : équipements, c
     token: "employeToken",
     tests: [T.status(200), T.check("fournisseur respecté", ["pm.expect(body.data.length).to.be.at.least(1);", "body.data.forEach(e => pm.expect(e.supplierId).to.eql(pm.collectionVariables.get('supId')));"])],
   }),
+  req("Équipement : période d'ajout couvrant aujourd'hui", "GET", "/equipments?createdFrom=2000-01-01&createdTo=2999-12-31&limit=100", {
+    token: "employeToken",
+    tests: [T.status(200), T.check("tous les équipements créés", ["pm.expect(body.data.length).to.be.at.least(1);", "pm.expect(body.meta.total).to.be.at.least(body.data.length);"])],
+  }),
+  req("Équipement : période dans le passé lointain → aucun", "GET", "/equipments?createdFrom=1999-01-01&createdTo=1999-12-31", {
+    token: "employeToken",
+    tests: [T.status(200), T.check("liste vide", ["pm.expect(body.data).to.eql([]);", "pm.expect(body.meta.total).to.eql(0);"])],
+  }),
+  req("Équipement : période — fin avant début → 400", "GET", "/equipments?createdFrom=2026-03-20&createdTo=2026-03-10", { token: "employeToken", tests: T.err(400, "VALIDATION_ERROR") }),
+  req("Équipement : période — date invalide → 400", "GET", "/equipments?createdFrom=hier", { token: "employeToken", tests: T.err(400, "VALIDATION_ERROR") }),
   req("Équipement : statut de filtre inconnu → 400", "GET", "/equipments?status=BIDON", { token: "employeToken", tests: T.err(400, "VALIDATION_ERROR") }),
   req("Équipement : recherche en lot par identifiants", "POST", "/equipments/lookup", {
     token: "employeToken",
@@ -1274,7 +1325,7 @@ const inventories = folder("inventories", "Spec inventory-campaigns : campagne, 
   req("Lecture des inventaires par un EMPLOYE → 403", "GET", "/inventories", { token: "employeToken", tests: T.err(403, "FORBIDDEN") }),
   req("Lecture des inventaires par un AUDITEUR → 200", "GET", "/inventories", {
     token: "auditeurToken",
-    tests: [T.status(200), T.check("liste avec totaux", ["pm.expect(body.data.length).to.be.at.least(1);", "pm.expect(body.data[0].totals).to.have.keys('total', 'found', 'missing');"])],
+    tests: [T.status(200), T.check("liste avec totaux", ["pm.expect(body.data.length).to.be.at.least(1);", "pm.expect(body.data[0].totals).to.include.keys('total', 'found', 'missing', 'verified', 'otherLocation', 'notFound', 'unverified');"])],
   }),
 
   req("Ajout de deux équipements → 201", "POST", "/inventories/{{invId}}/items", {
@@ -1312,7 +1363,7 @@ const inventories = folder("inventories", "Spec inventory-campaigns : campagne, 
       T.check("lignes et totaux", [
         "pm.expect(body.data.items).to.have.length(3);",
         "body.data.items.forEach(i => pm.expect(i.found).to.eql(false));",
-        "pm.expect(body.data.totals).to.eql({ total: 3, found: 0, missing: 3 });",
+        "pm.expect(body.data.totals).to.include({ total: 3, found: 0, missing: 3, verified: 0, otherLocation: 0, notFound: 0, unverified: 3 });",
         "pm.expect(body.data.items[0].equipmentName).to.be.a('string');",
       ]),
       T.set("invItem1", "body.data.items[0].id"),
@@ -1330,7 +1381,7 @@ const inventories = folder("inventories", "Spec inventory-campaigns : campagne, 
   req("Pointage d'une ligne inconnue → 404", "PATCH", `/inventories/{{invId}}/items/${UNKNOWN_ID}`, { token: "auditeurToken", body: { found: true }, tests: T.err(404, "INVENTORY_ITEM_NOT_FOUND") }),
   req("Détail : totaux trouvés = 1, manquants = 2", "GET", "/inventories/{{invId}}", {
     token: "responsableToken",
-    tests: [T.status(200), T.check("totaux mis à jour", ["pm.expect(body.data.totals).to.eql({ total: 3, found: 1, missing: 2 });"])],
+    tests: [T.status(200), T.check("totaux mis à jour", ["pm.expect(body.data.totals).to.include({ total: 3, found: 1, missing: 2 });"])],
   }),
 
   req("Clôture par un AUDITEUR → 403", "POST", "/inventories/{{invId}}/close", { token: "auditeurToken", tests: T.err(403, "FORBIDDEN") }),
@@ -1363,6 +1414,133 @@ const inventories = folder("inventories", "Spec inventory-campaigns : campagne, 
 // ---------------------------------------------------------------------------------------------------------------
 const kpiCheck = (name, token, lines, extra = []) =>
   req(name, "GET", "/dashboard/kpis", { token, tests: [T.status(200), T.success(), T.check(name, lines), ...extra] });
+
+// ---------------------------------------------------------------------------------------------------------------
+// inventory-tracking — numéro d'inventaire, campagne par service, résultats détaillés, fantômes
+// (specs equipment-inventory-number et physical-inventory-tracking)
+// ---------------------------------------------------------------------------------------------------------------
+const inventoryTracking = folder("inventory-tracking", "Numéro d'inventaire, campagne par service, pointage avec localisation, équipements fantômes.", [
+  makeEquipment("suivi", "trkEq"),
+  req("Le numéro d'inventaire est attribué à la création (INV-xxxx) et ne fuit pas la séquence interne", "GET", "/equipments/{{trkEq}}", {
+    token: "adminToken",
+    tests: [
+      T.status(200),
+      T.check("numéro formaté", ["pm.expect(body.data.inventoryNumber).to.match(/^INV-\\d{4,}$/);", "pm.expect(body.data).to.not.have.property('inventorySeq');", "pm.collectionVariables.set('trkNumber', body.data.inventoryNumber);"]),
+    ],
+  }),
+  req("Un numéro envoyé par le client est ignoré", "POST", "/equipments", {
+    token: "adminToken",
+    pre: uniq({ name: "trkEq2Serial", prefix: "TRK-" }),
+    body: { name: "Matériel suivi 2", serialNumber: "{{trkEq2Serial}}", categoryId: "{{asCatId}}", inventoryNumber: "INV-9999" },
+    tests: [T.status(201), T.check("numéro attribué par le serveur", ["pm.expect(body.data.inventoryNumber).to.not.eql('INV-9999');"])],
+  }),
+  req("Recherche par numéro d'inventaire → 200", "GET", "/equipments/by-inventory-number/{{trkNumber}}", {
+    token: "employeToken",
+    tests: [T.status(200), T.check("même équipement", ["pm.expect(body.data.id).to.eql(pm.collectionVariables.get('trkEq'));"])],
+  }),
+  req("Numéro inconnu → 404 EQUIPMENT_NOT_FOUND", "GET", "/equipments/by-inventory-number/INV-999999", { token: "adminToken", tests: T.err(404, "EQUIPMENT_NOT_FOUND") }),
+  req("Numéro mal formé → même 404", "GET", "/equipments/by-inventory-number/pas-un-numero", { token: "adminToken", tests: T.err(404, "EQUIPMENT_NOT_FOUND") }),
+  req("Recherche par numéro sans jeton → 401", "GET", "/equipments/by-inventory-number/{{trkNumber}}", { tests: T.err(401, "UNAUTHORIZED") }),
+  req("La recherche textuelle trouve l'équipement par son numéro", "GET", "/equipments?search={{trkNumber}}", {
+    token: "adminToken",
+    tests: [T.status(200), T.check("présent", ["pm.expect(body.data.map((e) => e.id)).to.include(pm.collectionVariables.get('trkEq'));"])],
+  }),
+  req("La fiche publique porte le numéro d'inventaire", "GET", "/public/equipments/{{trkEq}}", {
+    tests: [T.status(200), T.check("numéro public", ["pm.expect(body.data.inventoryNumber).to.eql(pm.collectionVariables.get('trkNumber'));"])],
+  }),
+
+  req("Préparer : département du suivi", "POST", "/departments", {
+    token: "adminToken",
+    pre: uniq({ name: "trkDeptName", prefix: "Dept-Suivi-" }),
+    body: { name: "{{trkDeptName}}" },
+    tests: [T.status(201), T.set("trkDeptId", "body.data.id")],
+  }),
+  req("Préparer : affecter l'équipement au département", "POST", "/assignments", {
+    token: "responsableToken",
+    body: { equipmentId: "{{trkEq}}", assigneeType: "DEPARTMENT", assigneeId: "{{trkDeptId}}" },
+    tests: [T.status(201)],
+  }),
+  req("Campagne par service : les équipements du département sont ajoutés → 201", "POST", "/inventories", {
+    token: "auditeurToken",
+    pre: uniq({ name: "trkInvTitle", prefix: "Inventaire service " }),
+    body: { title: "{{trkInvTitle}}", departmentId: "{{trkDeptId}}" },
+    tests: [
+      T.status(201),
+      T.check("une ligne attendue", ["pm.expect(body.data.departmentId).to.eql(pm.collectionVariables.get('trkDeptId'));", "pm.expect(body.data.totals.total).to.eql(1);"]),
+      T.set("trkInvId", "body.data.id"),
+    ],
+  }),
+  req("Campagne par service : département inconnu → 404", "POST", "/inventories", {
+    token: "auditeurToken",
+    body: { title: "Service inconnu", departmentId: UNKNOWN_ID },
+    tests: T.err(404, "DEPARTMENT_NOT_FOUND"),
+  }),
+  req("Campagne par service : identifiant mal formé → 400", "POST", "/inventories", {
+    token: "auditeurToken",
+    body: { title: "Service mal formé", departmentId: "pas-un-uuid" },
+    tests: T.err(400, "VALIDATION_ERROR"),
+  }),
+  req("Détail de la campagne : ligne non vérifiée avec son numéro d'inventaire", "GET", "/inventories/{{trkInvId}}", {
+    token: "auditeurToken",
+    tests: [
+      T.status(200),
+      T.check("ligne non vérifiée", [
+        "pm.expect(body.data.items).to.have.length(1);",
+        "pm.expect(body.data.items[0].result).to.eql('UNVERIFIED');",
+        "pm.expect(body.data.items[0].inventoryNumber).to.eql(pm.collectionVariables.get('trkNumber'));",
+        "pm.collectionVariables.set('trkItemId', body.data.items[0].id);",
+      ]),
+    ],
+  }),
+  req("Pointage trouvé dans une autre localisation → OTHER_LOCATION", "PATCH", "/inventories/{{trkInvId}}/items/{{trkItemId}}", {
+    token: "auditeurToken",
+    body: { found: true, foundLocation: "Salle de réunion B" },
+    tests: [T.status(200)],
+  }),
+  req("Totaux détaillés après pointage", "GET", "/inventories/{{trkInvId}}", {
+    token: "auditeurToken",
+    tests: [
+      T.status(200),
+      T.check("autre localisation", [
+        "pm.expect(body.data.items[0].result).to.eql('OTHER_LOCATION');",
+        "pm.expect(body.data.items[0].foundLocation).to.eql('Salle de réunion B');",
+        "pm.expect(body.data.totals).to.include({ total: 1, found: 1, otherLocation: 1, verified: 0, notFound: 0, unverified: 0 });",
+      ]),
+    ],
+  }),
+  req("Clôture de la campagne par service → 200", "POST", "/inventories/{{trkInvId}}/close", { token: "responsableToken", tests: [T.status(200)] }),
+
+  req("Fantômes : lecture par un AUDITEUR → 200", "GET", "/inventories/ghosts", {
+    token: "auditeurToken",
+    tests: [T.status(200), T.check("liste", ["pm.expect(body.data).to.be.an('array');", "body.data.forEach((g) => pm.expect(g).to.include.keys('equipmentId', 'inventoryNumber', 'reason'));"])],
+  }),
+  req("Fantômes : délai réglable (?months=1) → 200", "GET", "/inventories/ghosts?months=1", { token: "responsableToken", tests: [T.status(200)] }),
+  req("Fantômes : délai invalide → 400", "GET", "/inventories/ghosts?months=0", { token: "auditeurToken", tests: T.err(400, "VALIDATION_ERROR") }),
+  req("Fantômes : EMPLOYE → 403", "GET", "/inventories/ghosts", { token: "employeToken", tests: T.err(403, "FORBIDDEN") }),
+  req("Fantômes : sans jeton → 401", "GET", "/inventories/ghosts", { tests: T.err(401, "UNAUTHORIZED") }),
+  req("Vue d'ensemble : la somme des groupes égale le total, valeur et classement présents", "GET", "/dashboard/kpis", {
+    token: "employeToken",
+    tests: [
+      T.status(200),
+      T.check("groupes disjoints", [
+        "const o = body.data.overview;",
+        "pm.expect(Object.keys(o.situation).sort()).to.eql(['broken', 'inMaintenance', 'inService', 'inStock', 'retired', 'toComplete']);",
+        "pm.expect(Object.values(o.situation).reduce((a, b) => a + b, 0)).to.eql(body.data.equipments.total);",
+      ]),
+      T.check("valeur du parc", ["const v = body.data.overview.parkValue;", "pm.expect(v.total).to.be.a('number');", "pm.expect(v.currency).to.eql('FCFA');", "pm.expect(v.pricedCount + v.unpricedCount).to.be.at.most(body.data.equipments.total);"]),
+      T.check("top des services", ["const top = body.data.overview.topDepartments;", "pm.expect(top.length).to.be.at.most(5);", "for (let i = 1; i < top.length; i++) pm.expect(top[i - 1].count).to.be.at.least(top[i].count);"]),
+    ],
+  }),
+  req("Vue d'ensemble : sans jeton → 401", "GET", "/dashboard/kpis", { tests: T.err(401, "UNAUTHORIZED") }),
+  req("Tableau de bord : compteur de fantômes pour un AUDITEUR", "GET", "/dashboard/kpis", {
+    token: "auditeurToken",
+    tests: [T.status(200), T.check("compteur présent", ["pm.expect(body.data.inventories.ghostEquipments).to.be.a('number');"])],
+  }),
+  req("Tableau de bord : pas de compteur de fantômes pour un EMPLOYE", "GET", "/dashboard/kpis", {
+    token: "employeToken",
+    tests: [T.status(200), T.check("compteur absent", ["pm.expect(body.data.inventories).to.not.have.property('ghostEquipments');"])],
+  }),
+]);
 
 const dashboard = folder("dashboard", "Spec equipment-dashboard : agrégation SQL à chaque lecture, cohérence immédiate, base vide.", [
   kpiCheck("Base vide : totaux à zéro et répartitions vides", "employeToken", [
@@ -1625,7 +1803,7 @@ const publicSheet = folder("public-sheet", "Spec equipment-public-sheet : fiche 
       T.status(200),
       T.success(),
       T.check("champs exposés", [
-        "pm.expect(body.data).to.have.keys('name', 'category', 'brand', 'model', 'serialNumber', 'barcode', 'status', 'condition', 'location', 'imageUrl', 'commissionedAt', 'decommissionedAt', 'warrantyEndDate', 'assignee');",
+        "pm.expect(body.data).to.have.keys('name', 'category', 'brand', 'model', 'serialNumber', 'inventoryNumber', 'barcode', 'status', 'condition', 'location', 'imageUrl', 'commissionedAt', 'decommissionedAt', 'warrantyEndDate', 'assignee');",
         "pm.expect(body.data.name).to.eql('Portable public');",
         "pm.expect(body.data.category).to.eql(pm.collectionVariables.get('pubCatName'));",
         "pm.expect(body.data.status).to.eql('AVAILABLE');",
@@ -1675,6 +1853,51 @@ const publicSheet = folder("public-sheet", "Spec equipment-public-sheet : fiche 
 ]);
 
 // ---------------------------------------------------------------------------------------------------------------
+// purge — vidage des listes (spec list-purge). DERNIER dossier : destructif, il vide les données des dossiers précédents.
+// ---------------------------------------------------------------------------------------------------------------
+const PURGES = ["equipments", "categories", "users", "departments", "positions"];
+const purgeBody = { password: "{{adminPassword}}" };
+const purge = folder("purge", "Spec list-purge : droits, mot de passe, règles de refus, résultat et audit. À exécuter en dernier.", [
+  ...PURGES.map((list) => req(`Sans jeton → 401 (${list})`, "POST", `/${list}/purge`, { body: purgeBody, tests: T.err(401, "UNAUTHORIZED") })),
+  ...PURGES.map((list) => req(`Responsable → 403, rien n'est vérifié ni supprimé (${list})`, "POST", `/${list}/purge`, { token: "responsableToken", body: purgeBody, tests: T.err(403, "FORBIDDEN") })),
+  req("Mot de passe faux → 401 INVALID_PASSWORD", "POST", "/categories/purge", { token: "adminToken", body: { password: "mot-de-passe-faux" }, tests: T.err(401, "INVALID_PASSWORD") }),
+  req("Corps sans mot de passe → 400", "POST", "/categories/purge", { token: "adminToken", body: {}, tests: T.err(400, "VALIDATION_ERROR") }),
+
+  req("Catégories refusées tant qu'il reste des équipements → 409", "POST", "/categories/purge", {
+    token: "adminToken",
+    body: purgeBody,
+    tests: [...T.err(409, "CATEGORY_LIST_HAS_EQUIPMENTS"), T.check("nombre d'équipements", ["pm.expect(body.error.details.equipments).to.be.above(0);"])],
+  }),
+  req("Vider les équipements (et leurs affectations)", "POST", "/equipments/purge", {
+    token: "adminToken",
+    body: purgeBody,
+    tests: [T.status(200), T.check("nombre supprimé", ["pm.expect(body.data.deletedCount).to.be.a('number');", "pm.expect(body.data.deletedCount).to.be.above(0);"])],
+  }),
+  req("Plus aucun équipement", "GET", "/equipments?limit=1", { token: "adminToken", tests: [T.status(200), T.check("total nul", ["pm.expect(body.meta.total).to.eql(0);"])] }),
+  req("Vider les catégories une fois les équipements supprimés", "POST", "/categories/purge", {
+    token: "adminToken",
+    body: purgeBody,
+    tests: [T.status(200), T.check("nombre supprimé", ["pm.expect(body.data.deletedCount).to.be.above(0);"])],
+  }),
+  req("Vider les postes", "POST", "/positions/purge", { token: "adminToken", body: purgeBody, tests: [T.status(200), T.check("résultat", ["pm.expect(body.data.deletedCount).to.be.a('number');"])] }),
+  req("Vider les départements", "POST", "/departments/purge", { token: "adminToken", body: purgeBody, tests: [T.status(200), T.check("résultat", ["pm.expect(body.data.deletedCount).to.be.a('number');"])] }),
+  req("Vider les utilisateurs : les ADMIN et le compte connecté restent", "POST", "/users/purge", {
+    token: "adminToken",
+    body: purgeBody,
+    tests: [T.status(200), T.check("résultat", ["pm.expect(body.data.deletedCount).to.be.above(0);"])],
+  }),
+  req("Le compte administrateur existe toujours", "GET", "/users/me", { token: "adminToken", tests: [T.status(200), T.check("rôle", ["pm.expect(body.data.role).to.eql('ADMIN');"])] }),
+  req("Le vidage est tracé dans l'audit, sans mot de passe", "GET", "/audit-logs?search=LIST_PURGED&limit=20", {
+    token: "adminToken",
+    tests: [
+      T.status(200),
+      T.check("entrées de vidage", ["pm.expect(body.data.length).to.be.above(0);", "pm.expect(body.data.every((e) => /LIST_PURGED$/.test(e.action))).to.eql(true);"]),
+      test("aucun mot de passe dans l'audit", ["pm.expect(pm.response.text()).to.not.include('Secret!2024');"]),
+    ],
+  }),
+]);
+
+// ---------------------------------------------------------------------------------------------------------------
 const collection = {
   info: {
     name: "Teck Équipement API",
@@ -1687,7 +1910,7 @@ const collection = {
     { key: "adminPassword", value: "Secret!2024" },
     { key: "testPassword", value: "Secret!2024" },
   ],
-  item: [setup, dashboard, platform, auth, users, organization, equipment, assignments, importExport, inventories, audit, publicSheet],
+  item: [setup, dashboard, platform, auth, users, organization, equipment, assignments, importExport, inventories, inventoryTracking, audit, publicSheet, purge],
 };
 
 fs.writeFileSync(path.join(__dirname, "teck-equipement.postman_collection.json"), JSON.stringify(collection, null, 2) + "\n");

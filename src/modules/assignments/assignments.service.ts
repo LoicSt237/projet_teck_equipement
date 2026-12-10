@@ -316,6 +316,9 @@ export function createAssignmentsService({ db, repository, equipment, users, org
       return items.length;
     },
 
+    /** Équipements actuellement détenus par ces bénéficiaires (campagne d'inventaire par service). */
+    activeEquipmentIdsOf: (groups: { userIds: string[]; positionIds: string[]; departmentIds: string[] }) => repository.activeEquipmentIdsOf(groups),
+
     /** Bénéficiaire actuel de plusieurs équipements (fiche publique, export) : equipmentId -> { type, name }. */
     async currentAssignees(equipmentIds: string[]) {
       const rows = await enrich(await repository.activeForEquipments(equipmentIds));

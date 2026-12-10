@@ -2,3 +2,10 @@ node_modules
 dist
 *.tsbuildinfo
 coverage
+test-results
+playwright-report
+dist-api
+.env.local
+.env
+.env.*.local
+.e2e-media

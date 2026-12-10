@@ -17,13 +17,16 @@ export const ASSIGNEE_TYPE_LABELS = {
 /** Forme de réponse alignée sur l'ancien tableau de bord (le frontend la reprend), sans compteur stocké. */
 export function createDashboardService(repository: DashboardRepository) {
   return {
-    async getKpis() {
-      const [total, byStatus, byCategory, byType, inProgress] = await Promise.all([
+    async getKpis(extra: { ghostEquipments?: number } = {}) {
+      const [total, byStatus, byCategory, byType, inProgress, situation, value, top] = await Promise.all([
         repository.totalEquipments(),
         repository.equipmentByStatus(),
         repository.equipmentByCategory(),
         repository.activeAssignmentsByType(),
         repository.inventoriesInProgress(),
+        repository.situation(),
+        repository.parkValue(),
+        repository.topDepartments(),
       ]);
 
       const statusCounts = Object.fromEntries(byStatus.map((s) => [s.status, s._count._all]));
@@ -45,7 +48,13 @@ export function createDashboardService(repository: DashboardRepository) {
             POSITION: typeCounts.POSITION ?? 0,
           },
         },
-        inventories: { inProgress },
+        inventories: { inProgress, ...(extra.ghostEquipments === undefined ? {} : { ghostEquipments: extra.ghostEquipments }) },
+        // Vue d'ensemble : groupes disjoints dont la somme égale le total, valeur d'achat du parc (sans amortissement), top des services.
+        overview: {
+          situation,
+          parkValue: { total: Number(value.total ?? 0), pricedCount: value.priced, unpricedCount: value.unpriced, currency: "FCFA" },
+          topDepartments: top.map((d) => ({ departmentId: d.id, name: d.name, count: d.count })),
+        },
         labels: { status: STATUS_LABELS, assigneeType: ASSIGNEE_TYPE_LABELS },
         // Calculé à chaque lecture : la donnée est toujours à jour.
         updatedAt: new Date().toISOString(),

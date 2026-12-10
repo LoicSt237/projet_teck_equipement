@@ -1,0 +1,83 @@
+{
+  "success": true,
+  "data": {
+    "headerRow": 1,
+    "headers": [
+      "Désignation",
+      "N° de série",
+      "Catégorie",
+      "Marque",
+      "Lieu"
+    ],
+    "mapping": {
+      "name": "Désignation",
+      "serialNumber": "N° de série",
+      "category": "Catégorie",
+      "brand": "Marque"
+    },
+    "unmappedHeaders": [
+      "Lieu"
+    ],
+    "ignoredRowCount": 0,
+    "rowCount": 3,
+    "errors": [],
+    "willCreate": 3,
+    "willBeIncomplete": 1,
+    "sample": [
+      {
+        "row": 2,
+        "name": "Portable test",
+        "serialNumber": "IMP-TEST-1",
+        "status": "AVAILABLE",
+        "condition": "FONCTIONNEL",
+        "category": "Ordinateurs portables",
+        "supplier": null,
+        "brand": "Dell",
+        "model": null,
+        "barcode": null,
+        "location": null,
+        "purchaseDate": null,
+        "purchasePrice": null,
+        "commissionedAt": null,
+        "decommissionedAt": null,
+        "assigneeName": null
+      },
+      {
+        "row": 3,
+        "name": "Écran test",
+        "serialNumber": "IMP-TEST-2",
+        "status": "AVAILABLE",
+        "condition": "FONCTIONNEL",
+        "category": "Écrans",
+        "supplier": null,
+        "brand": "HP",
+        "model": null,
+        "barcode": null,
+        "location": null,
+        "purchaseDate": null,
+        "purchasePrice": null,
+        "commissionedAt": null,
+        "decommissionedAt": null,
+        "assigneeName": null
+      },
+      {
+        "row": 4,
+        "name": "Sans série",
+        "serialNumber": null,
+        "status": "A_COMPLETER",
+        "condition": "FONCTIONNEL",
+        "category": "Écrans",
+        "supplier": null,
+        "brand": "HP",
+        "model": null,
+        "barcode": null,
+        "location": null,
+        "purchaseDate": null,
+        "purchasePrice": null,
+        "commissionedAt": null,
+        "decommissionedAt": null,
+        "assigneeName": null
+      }
+    ]
+  }
+}

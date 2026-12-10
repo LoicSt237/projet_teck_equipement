@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "data": [],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 0,
+    "totalPages": 1
+  }
+}

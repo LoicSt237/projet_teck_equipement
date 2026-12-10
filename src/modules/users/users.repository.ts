@@ -36,6 +36,8 @@ const ADMIN_LOCK_KEY = 428_001;
 
 export function createUsersRepository(db: Db) {
   return {
+    idsOfDepartment: async (departmentId: string) => (await db.user.findMany({ where: { departmentId }, select: { id: true } })).map((u) => u.id),
+
     async list(q: UserListQuery) {
       const where: Prisma.UserWhereInput = {
         ...(q.role ? { role: q.role } : {}),
@@ -68,6 +70,11 @@ export function createUsersRepository(db: Db) {
     /** Pour l'authentification uniquement : inclut le hachage du mot de passe. */
     findWithCredentialsByEmail: (email: string) => db.user.findUnique({ where: { email } }),
     findWithCredentialsById: (id: string) => db.user.findUnique({ where: { id } }),
+
+    /** Remplace le hachage du mot de passe (changement par l'utilisateur lui-même, via le module auth). */
+    async setPasswordHash(id: string, passwordHash: string) {
+      await db.user.update({ where: { id }, data: { passwordHash } });
+    },
 
     /** Candidats actifs dont le nom, le prénom ou l'e-mail contient l'un des fragments (filtrage exact fait par le service). */
     searchActiveByTokens: (tokens: string[]) =>

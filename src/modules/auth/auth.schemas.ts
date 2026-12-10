@@ -17,5 +17,18 @@ export const refreshSchema = z.object({ refreshToken: z.string().min(10).max(500
 
 export const verifyPasswordSchema = z.object({ password: z.string().min(1).max(128) });
 
+/**
+ * Changement de mot de passe par l'utilisateur connecté. `refreshToken` (facultatif) est celui de la session en cours :
+ * il reste valide, toutes les autres sessions sont révoquées ; sans lui, toutes le sont.
+ */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string({ error: "Mot de passe actuel requis" }).min(1, "Mot de passe actuel requis").max(128),
+    newPassword: password,
+    refreshToken: z.string().min(10).max(500).optional(),
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, { path: ["newPassword"], message: "Le nouveau mot de passe doit être différent de l'actuel" });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

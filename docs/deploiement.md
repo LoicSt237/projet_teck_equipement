@@ -137,3 +137,63 @@ connexion à la base (10 s maximum avant arrêt forcé).
 | `429` en cascade pour tous les clients | `TRUST_PROXY` absent : tous les clients partagent l'IP du proxy |
 | Images perdues après redéploiement | `STORAGE_DRIVER` n'est pas `s3`, ou bucket mal configuré |
 | `401` après quelques minutes | le jeton d'accès (15 min) a expiré : utiliser `POST /auth/refresh` |
+
+---
+
+## 9. Déploiement cible : Vercel (Frontend + PWA) + Google Cloud Run (Backend)
+
+L'application peut être déployée en séparant le frontend/PWA sur **Vercel** et l'API Docker sur **Google Cloud Run** :
+
+- **Vercel** sert le build statique Vite (`frontend/dist/`), le routage SPA et les fichiers PWA (`sw.js`, `manifest.webmanifest`, `offline.html`) grâce à [frontend/vercel.json](../frontend/vercel.json).
+- **Google Cloud Run** exécute le conteneur issu du [Dockerfile](../Dockerfile) racine (`scripts/start.sh` applique `prisma migrate deploy` avant d'ouvrir le port).
+
+### Ordre de mise en ligne (première fois)
+
+`VITE_API_URL` étant figée dans le bundle Vite au moment du build Vercel :
+1. Déployer d'abord l'API sur **Google Cloud Run** pour obtenir son URL HTTPS (ex. `https://teck-equipement-api-xxxx.run.app`).
+2. Déployer ensuite le frontend sur **Vercel** avec `VITE_API_URL` pointant vers l'URL Cloud Run.
+3. Mettre à jour `CORS_ORIGIN` sur Cloud Run avec l'URL exacte de Vercel (ex. `https://mon-app.vercel.app`, sans barre finale).
+
+### Backend sur Google Cloud Run
+
+- **Base PostgreSQL** : Cloud Run étant sans état, utiliser une base externe managée (Cloud SQL PostgreSQL, Neon, Supabase…) renseignée dans `DATABASE_URL`.
+- **Stockage des fichiers** : le disque du conteneur Cloud Run est éphémère ; configurer `STORAGE_DRIVER=s3` avec les variables `S3_*` (Cloudflare R2 ou Google Cloud Storage en mode interopérable S3).
+- **Variables d'environnement du service Cloud Run** :
+  - `NODE_ENV=production`
+  - `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `PUBLIC_BASE_URL`
+  - `TRUST_PROXY=1` (indispensable derrière le répartiteur de charge Google pour la limitation de débit par IP)
+  - `STORAGE_DRIVER=s3` et `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL`
+  - `PORT` est injectée automatiquement par Cloud Run (8080 par défaut) ; ne pas la figer manuellement.
+- **Premier administrateur** : exécuter `npm run db:bootstrap:prod` (via un Cloud Run Job ponctuel ou en ciblant la base depuis un poste autorisé avec `ADMIN_EMAIL` et `ADMIN_PASSWORD`).
+
+### Frontend et PWA sur Vercel
+
+- **Root Directory** : `frontend`
+- **Build Command** : `npm run build` (détecté automatiquement via Vite)
+- **Output Directory** : `dist`
+- **Variables d'environnement Vercel** :
+  - `VITE_API_MODE=api`
+  - `VITE_API_URL=https://<url-service-cloud-run>` (sans `/` final)
+- **Routage SPA et PWA** : [frontend/vercel.json](../frontend/vercel.json) remplace `frontend/nginx.conf` sur Vercel. Il redirige les routes applicatives vers `/index.html`, force `Cache-Control: no-cache` sur `/sw.js`, `/manifest.webmanifest` et `/offline.html`, active le cache immuable sur `/assets/*` et autorise `Permissions-Policy: camera=(self)` pour le scanner QR.
+
+### Flux GitHub recommandé vs CLI
+
+Le passage par **GitHub** est recommandé pour automatiser les déploiements après validation de la CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) :
+
+- **Backend (GitHub Actions → Cloud Run)** : le workflow [.github/workflows/deploy-cloud-run.yml](../.github/workflows/deploy-cloud-run.yml) se déclenche sur `main` uniquement lorsque `CI` réussit. Configurer dans le dépôt GitHub :
+  - **Variables** (`Settings ▸ Secrets and variables ▸ Actions ▸ Variables`) : `GCP_PROJECT_ID`, `GCP_REGION` (ex. `europe-west1`), `ARTIFACT_REGISTRY_REPO` (nom du dépôt Docker Artifact Registry).
+  - **Secrets** (`Settings ▸ Secrets and variables ▸ Actions ▸ Secrets`) : `GCP_WORKLOAD_IDENTITY_PROVIDER` et `GCP_SA_EMAIL` (authentification OIDC sans clé JSON statique).
+- **Frontend (Vercel)** :
+  - *Option 1 (native, la plus simple)* : connecter le dépôt GitHub dans Vercel (*Git Integration*, Root Directory `frontend`). Pour attendre la CI avant de promouvoir en production, activer les *Deployment Checks* sur GitHub/Vercel.
+  - *Option 2 (contrôlée par GitHub Actions)* : désactiver l'auto-déploiement Vercel et ajouter un workflow `deploy-vercel.yml` déclenché après `CI` avec `vercel pull && vercel build --prod && vercel deploy --prebuilt --prod`.
+
+**Commandes CLI alternatives (déploiement manuel sans GitHub) :**
+
+```bash
+# Backend (depuis la racine du dépôt)
+gcloud run deploy teck-equipement-api --source . --region europe-west1 --allow-unauthenticated
+
+# Frontend + PWA (depuis frontend/)
+cd frontend
+vercel --prod
+```

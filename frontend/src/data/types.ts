@@ -61,6 +61,8 @@ export interface Category {
   name: string;
   nameKey: string;
   description: string | null;
+  /** Nombre d'équipements de la catégorie (fourni par l'API ; calculé en mode mock). */
+  equipmentCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -80,6 +82,8 @@ export interface Equipment {
   id: string;
   name: string;
   serialNumber: string;
+  /** Numéro d'inventaire attribué par le serveur (« INV-0042 »), jamais modifiable. */
+  inventoryNumber: string;
   categoryId: string;
   supplierId: string | null;
   brand: string | null;
@@ -100,6 +104,38 @@ export interface Equipment {
   category: NamedRef;
   supplier: NamedRef | null;
   imageUrl: string | null;
+}
+
+/** Fiche publique d'un équipement (`GET /public/equipments/:id`, sans connexion) : liste blanche de champs, aucun champ interne. */
+export interface PublicSheet {
+  name: string;
+  category: string;
+  brand: string | null;
+  model: string | null;
+  serialNumber: string;
+  inventoryNumber: string;
+  barcode: string | null;
+  status: ApiEquipmentStatus;
+  condition: EquipmentCondition;
+  location: string | null;
+  imageUrl: string | null;
+  commissionedAt: string | null;
+  decommissionedAt: string | null;
+  warrantyEndDate: string | null;
+  assignee: { type: AssigneeType; name: string | null } | null;
+}
+
+/** Équipement « fantôme » (`GET /inventories/ghosts`) : introuvable aux deux derniers inventaires, ou affecté et non vérifié depuis longtemps. */
+export interface Ghost {
+  equipmentId: string;
+  name: string;
+  serialNumber: string;
+  inventoryNumber: string;
+  location: string | null;
+  reason: "MISSING_TWICE" | "NOT_VERIFIED";
+  missedInventories: number;
+  lastVerifiedAt: string | null;
+  monthsSinceVerified: number;
 }
 
 export interface ReturnRecord {
@@ -136,7 +172,18 @@ export interface InventoryTotals {
   total: number;
   found: number;
   missing: number;
+  /** Trouvées au bon endroit. */
+  verified: number;
+  /** Trouvées dans une autre localisation que celle enregistrée. */
+  otherLocation: number;
+  /** Introuvables (pointées sans être trouvées ; à la clôture, les lignes jamais pointées s'y ajoutent). */
+  notFound: number;
+  /** Pas encore pointées (campagne en cours). */
+  unverified: number;
 }
+
+/** Résultat d'une ligne de campagne, déduit par l'API. */
+export type InventoryResult = "VERIFIED" | "OTHER_LOCATION" | "NOT_FOUND" | "UNVERIFIED";
 
 export interface Inventory {
   id: string;
@@ -145,6 +192,8 @@ export interface Inventory {
   startedAt: string;
   endedAt: string | null;
   createdById: string | null;
+  /** Service concerné quand la campagne a été lancée pour un département. */
+  departmentId: string | null;
   createdAt: string;
   updatedAt: string;
   totals: InventoryTotals;
@@ -155,13 +204,20 @@ export interface InventoryItem {
   equipmentId: string;
   equipmentName: string | null;
   serialNumber: string | null;
+  inventoryNumber: string | null;
+  /** Localisation enregistrée pour l'équipement. */
+  expectedLocation: string | null;
   found: boolean;
   note: string | null;
   checkedAt: string | null;
+  /** Localisation constatée, seulement quand elle diffère de celle enregistrée. */
+  foundLocation: string | null;
+  result: InventoryResult;
 }
 
 export interface InventoryDetail extends Inventory {
   createdByName: string | null;
+  departmentName: string | null;
   items: InventoryItem[];
 }
 
@@ -188,7 +244,14 @@ export interface DashboardKpis {
     active: number;
     byAssigneeType: Record<AssigneeType, number>;
   };
-  inventories: { inProgress: number };
+  /** `ghostEquipments` : seulement pour les rôles qui lisent les inventaires. */
+  inventories: { inProgress: number; ghostEquipments?: number };
+  /** Vue d'ensemble : groupes disjoints dont la somme égale le total, valeur d'achat du parc, services qui détiennent le plus. */
+  overview: {
+    situation: { inService: number; inStock: number; inMaintenance: number; broken: number; retired: number; toComplete: number };
+    parkValue: { total: number; pricedCount: number; unpricedCount: number; currency: "FCFA" };
+    topDepartments: Array<{ departmentId: string; name: string; count: number }>;
+  };
   labels: { status: Record<ApiEquipmentStatus, string>; assigneeType: Record<AssigneeType, string> };
   updatedAt: string;
 }
@@ -198,6 +261,19 @@ export interface PageMeta {
   limit: number;
   total: number;
   totalPages: number;
+}
+
+/** Une ligne de `GET /assignments/active-summary` : une entrée par équipement actuellement affecté. */
+export interface ActiveAssignmentSummary {
+  assignmentId: string;
+  equipmentId: string;
+  equipmentName: string | null;
+  serialNumber: string | null;
+  assigneeType: AssigneeType;
+  assigneeId: string;
+  assigneeName: string | null;
+  assignedAt: string;
+  expectedReturnAt: string | null;
 }
 
 /** Réponse paginée : `data` + `meta` de l'enveloppe API, réunis. */

@@ -1,0 +1,51 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "9c2e6a65-3f11-472c-a6ca-1a415e21ff52",
+      "name": "Cisco Partenaire",
+      "contact": "Équipe réseau",
+      "email": "reseau@cisco.example",
+      "phone": null,
+      "address": null,
+      "createdAt": "2026-11-09T14:01:47.744Z",
+      "updatedAt": "2026-11-09T14:01:47.744Z"
+    },
+    {
+      "id": "da920a03-e4d6-4059-a4d7-b4683f2046f0",
+      "name": "Dell Technologies",
+      "contact": "Service entreprises",
+      "email": "ventes@dell.example",
+      "phone": null,
+      "address": null,
+      "createdAt": "2026-11-09T14:01:47.733Z",
+      "updatedAt": "2026-11-09T14:01:47.733Z"
+    },
+    {
+      "id": "d818e9ea-f591-4e85-8ae8-f4ba2d52dfd7",
+      "name": "HP Afrique",
+      "contact": "Compte grands comptes",
+      "email": "pro@hp.example",
+      "phone": null,
+      "address": null,
+      "createdAt": "2026-11-09T14:01:47.741Z",
+      "updatedAt": "2026-11-09T14:01:47.741Z"
+    },
+    {
+      "id": "79dd309d-933d-4a4b-926a-f691339789e4",
+      "name": "Logitech Pro",
+      "contact": "Ventes B2B",
+      "email": "b2b@logitech.example",
+      "phone": null,
+      "address": null,
+      "createdAt": "2026-11-09T14:01:47.747Z",
+      "updatedAt": "2026-11-09T14:01:47.747Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 4,
+    "totalPages": 1
+  }
+}

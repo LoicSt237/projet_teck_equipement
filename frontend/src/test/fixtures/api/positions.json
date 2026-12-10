@@ -1,0 +1,131 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "7cb6f87e-88c6-4f5f-a4d4-006c85574b03",
+      "name": "Administrateur systèmes",
+      "description": null,
+      "departmentId": "86423fa2-df70-4f34-8865-96844fbf3c15",
+      "createdAt": "2026-11-09T14:01:47.475Z",
+      "updatedAt": "2026-11-09T14:01:47.475Z",
+      "department": {
+        "id": "86423fa2-df70-4f34-8865-96844fbf3c15",
+        "name": "Informatique"
+      }
+    },
+    {
+      "id": "8c31c735-fe72-459a-96a5-f0945e03012d",
+      "name": "Assistant de direction",
+      "description": null,
+      "departmentId": "7120329b-6e6a-4a38-a326-b2eb1e9e0a0d",
+      "createdAt": "2026-11-09T14:01:47.468Z",
+      "updatedAt": "2026-11-09T14:01:47.468Z",
+      "department": {
+        "id": "7120329b-6e6a-4a38-a326-b2eb1e9e0a0d",
+        "name": "Direction"
+      }
+    },
+    {
+      "id": "35cdbf91-cb12-43d2-b988-612200267af2",
+      "name": "Chargé de recrutement",
+      "description": null,
+      "departmentId": "a19037ee-4f24-4173-b6cc-e66730ecabde",
+      "createdAt": "2026-11-09T14:01:47.502Z",
+      "updatedAt": "2026-11-09T14:01:47.502Z",
+      "department": {
+        "id": "a19037ee-4f24-4173-b6cc-e66730ecabde",
+        "name": "Ressources humaines"
+      }
+    },
+    {
+      "id": "fdc59889-9e9d-4d48-af7a-740275323e9b",
+      "name": "Comptable",
+      "description": null,
+      "departmentId": "04192a91-bbd5-42ee-b5d8-d2de30823478",
+      "createdAt": "2026-11-09T14:01:47.491Z",
+      "updatedAt": "2026-11-09T14:01:47.491Z",
+      "department": {
+        "id": "04192a91-bbd5-42ee-b5d8-d2de30823478",
+        "name": "Finance"
+      }
+    },
+    {
+      "id": "57c3b858-a83e-4d71-accf-89aca7cc42cb",
+      "name": "Contrôleur de gestion",
+      "description": null,
+      "departmentId": "04192a91-bbd5-42ee-b5d8-d2de30823478",
+      "createdAt": "2026-11-09T14:01:47.495Z",
+      "updatedAt": "2026-11-09T14:01:47.495Z",
+      "department": {
+        "id": "04192a91-bbd5-42ee-b5d8-d2de30823478",
+        "name": "Finance"
+      }
+    },
+    {
+      "id": "f52f3599-5fda-4647-9d2e-321722c2a87e",
+      "name": "Développeur",
+      "description": null,
+      "departmentId": "86423fa2-df70-4f34-8865-96844fbf3c15",
+      "createdAt": "2026-11-09T14:01:47.479Z",
+      "updatedAt": "2026-11-09T14:01:47.479Z",
+      "department": {
+        "id": "86423fa2-df70-4f34-8865-96844fbf3c15",
+        "name": "Informatique"
+      }
+    },
+    {
+      "id": "ba3adafc-0b9b-4e24-aef0-305e996f4ccd",
+      "name": "Directeur général",
+      "description": null,
+      "departmentId": "7120329b-6e6a-4a38-a326-b2eb1e9e0a0d",
+      "createdAt": "2026-11-09T14:01:47.455Z",
+      "updatedAt": "2026-11-09T14:01:47.455Z",
+      "department": {
+        "id": "7120329b-6e6a-4a38-a326-b2eb1e9e0a0d",
+        "name": "Direction"
+      }
+    },
+    {
+      "id": "eaae9457-d624-4b2d-91b2-0b8c8e154f84",
+      "name": "Magasinier",
+      "description": null,
+      "departmentId": "cdf6e69b-73ad-472a-9cdb-b659f56ad45c",
+      "createdAt": "2026-11-09T14:01:47.507Z",
+      "updatedAt": "2026-11-09T14:01:47.507Z",
+      "department": {
+        "id": "cdf6e69b-73ad-472a-9cdb-b659f56ad45c",
+        "name": "Logistique"
+      }
+    },
+    {
+      "id": "16438ded-0c4d-4940-b753-0a2274f68f9e",
+      "name": "Responsable logistique",
+      "description": null,
+      "departmentId": "cdf6e69b-73ad-472a-9cdb-b659f56ad45c",
+      "createdAt": "2026-11-09T14:01:47.510Z",
+      "updatedAt": "2026-11-09T14:01:47.510Z",
+      "department": {
+        "id": "cdf6e69b-73ad-472a-9cdb-b659f56ad45c",
+        "name": "Logistique"
+      }
+    },
+    {
+      "id": "29bc0986-278f-48a0-b380-a2905681b7d2",
+      "name": "Technicien support",
+      "description": null,
+      "departmentId": "86423fa2-df70-4f34-8865-96844fbf3c15",
+      "createdAt": "2026-11-09T14:01:47.484Z",
+      "updatedAt": "2026-11-09T14:01:47.484Z",
+      "department": {
+        "id": "86423fa2-df70-4f34-8865-96844fbf3c15",
+        "name": "Informatique"
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 10,
+    "totalPages": 1
+  }
+}

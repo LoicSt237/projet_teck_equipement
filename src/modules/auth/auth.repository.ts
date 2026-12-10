@@ -12,6 +12,14 @@ export function createAuthRepository(db: Db) {
       await db.refreshToken.updateMany({ where: { tokenHash, revokedAt: null }, data: { revokedAt: new Date() } });
     },
 
+    /** Révoque toutes les sessions de l'utilisateur sauf celle dont l'empreinte est donnée (celle qui change son mot de passe). */
+    async revokeAllExcept(userId: string, keepTokenHash: string) {
+      await db.refreshToken.updateMany({
+        where: { userId, revokedAt: null, tokenHash: { not: keepTokenHash } },
+        data: { revokedAt: new Date() },
+      });
+    },
+
     async revokeAllForUser(userId: string) {
       await db.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
     },

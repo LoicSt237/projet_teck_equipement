@@ -9,6 +9,7 @@ const full = {
   id: UUID,
   name: "Portable Dell",
   serialNumber: "SN-001",
+  inventorySeq: 42,
   categoryId: "c1",
   supplierId: "s1",
   brand: "Dell",
@@ -52,11 +53,11 @@ describe("champs exposés", () => {
     const sheet = await service.get(UUID);
     expect(Object.keys(sheet).sort()).toEqual(
       [
-        "name", "category", "brand", "model", "serialNumber", "barcode", "status", "condition", "location", "imageUrl",
+        "name", "category", "brand", "model", "serialNumber", "inventoryNumber", "barcode", "status", "condition", "location", "imageUrl",
         "commissionedAt", "decommissionedAt", "warrantyEndDate", "assignee",
       ].sort(),
     );
-    expect(sheet).toMatchObject({ name: "Portable Dell", category: "Laptop", serialNumber: "SN-001", imageUrl: "http://files/equipment/a.png" });
+    expect(sheet).toMatchObject({ name: "Portable Dell", category: "Laptop", serialNumber: "SN-001", inventoryNumber: "INV-0042", imageUrl: "http://files/equipment/a.png" });
   });
 
   it("n'expose ni prix, ni date d'achat, ni fournisseur, ni notes, ni identifiants, ni champ futur", async () => {

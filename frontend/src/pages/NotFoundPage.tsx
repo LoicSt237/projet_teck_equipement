@@ -5,6 +5,7 @@ import { EmptyState } from "../components/ui/States";
 export default function NotFoundPage() {
   return (
     <EmptyState
+      headingLevel={1}
       icon={SearchX}
       title="Page introuvable"
       description="L'adresse demandée n'existe pas ou a été déplacée."

@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "data": {
+    "name": "Commutateur Cisco 60",
+    "category": "Réseau",
+    "brand": "Cisco",
+    "model": "Catalyst 9200",
+    "serialNumber": "DEMO-0060",
+    "inventoryNumber": "INV-0060",
+    "barcode": null,
+    "status": "ASSIGNED",
+    "condition": "FONCTIONNEL",
+    "location": "Siège - Étage 1",
+    "imageUrl": null,
+    "commissionedAt": "2026-10-01T00:00:00.000Z",
+    "decommissionedAt": null,
+    "warrantyEndDate": "2028-08-31T00:00:00.000Z",
+    "assignee": {
+      "type": "USER",
+      "name": "Samuel Mensah"
+    }
+  }
+}

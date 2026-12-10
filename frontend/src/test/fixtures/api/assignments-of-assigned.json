@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "7e53328b-b473-4807-81ef-2cb4d9579ee9",
+      "equipmentId": "962826e7-7198-4941-aeab-157152ae02a9",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "status": "ACTIVE",
+      "assignedAt": "2026-10-04T00:00:00.000Z",
+      "expectedReturnAt": null,
+      "conditionOnAssign": "Bon état",
+      "notes": null,
+      "assignedById": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "endedAt": null,
+      "createdAt": "2026-11-09T14:01:48.103Z",
+      "updatedAt": "2026-11-09T14:01:48.103Z",
+      "returnRecord": null,
+      "equipmentName": "Commutateur Cisco 60",
+      "serialNumber": "DEMO-0060",
+      "assigneeName": "Samuel Mensah"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 1,
+    "totalPages": 1
+  }
+}

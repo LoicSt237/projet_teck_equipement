@@ -220,16 +220,56 @@ describe("filtres, recherche et pagination comme l'API", () => {
     expect(screen.getByTestId("count")).toHaveTextContent(String(mockDb.equipments.length - 120));
   });
 
-  it("changer de requête repasse par le chargement (jamais de résultat périmé affiché)", async () => {
-    const { rerender } = render(<Equipments query={{ status: "AVAILABLE" }} />, { wrapper: ({ children }) => <Wrapper delayMs={50}>{children}</Wrapper> });
+  it("changer de requête garde les anciens résultats, signalés périmés, jusqu'à l'arrivée des nouveaux (pas de squelette à chaque frappe)", async () => {
+    function Stale({ query }: { query: EquipmentQuery }) {
+      const r = useEquipments(query);
+      return (
+        <div>
+          <Probe resource={r} count={(p) => p.meta.total} />
+          <p data-testid="stale">{String(r.stale)}</p>
+        </div>
+      );
+    }
+    const { rerender } = render(<Stale query={{ status: "AVAILABLE" }} />, { wrapper: ({ children }) => <Wrapper delayMs={50}>{children}</Wrapper> });
     await waitFor(() => expect(status()).toBe("ready"));
     const available = mockDb.equipments.filter((e) => e.status === "AVAILABLE").length;
     expect(screen.getByTestId("count")).toHaveTextContent(String(available));
-    rerender(<Equipments query={{ status: "RETIRED" }} />);
+    expect(screen.getByTestId("stale")).toHaveTextContent("false");
+
+    rerender(<Stale query={{ status: "RETIRED" }} />);
+    // Pendant le rechargement : statut « loading », mais les résultats précédents restent visibles et marqués périmés.
+    expect(status()).toBe("loading");
+    expect(screen.getByTestId("stale")).toHaveTextContent("true");
+    expect(screen.getByTestId("count")).toHaveTextContent(String(available));
+
+    await waitFor(() => expect(status()).toBe("ready"));
+    expect(screen.getByTestId("stale")).toHaveTextContent("false");
+    expect(screen.getByTestId("count")).toHaveTextContent(String(mockDb.equipments.filter((e) => e.status === "RETIRED").length));
+  });
+
+  it("les ressources sans keepPrevious n'affichent jamais un résultat périmé : changer de requête efface l'ancien résultat", async () => {
+    function Users({ role }: { role: "ADMIN" | "EMPLOYE" }) {
+      const r = useUsers({ role });
+      return <Probe resource={r} count={(p) => p.meta.total} />;
+    }
+    const { rerender } = render(<Users role="ADMIN" />, { wrapper: ({ children }) => <Wrapper delayMs={50}>{children}</Wrapper> });
+    await waitFor(() => expect(status()).toBe("ready"));
+    rerender(<Users role="EMPLOYE" />);
     expect(status()).toBe("loading");
     expect(screen.getByTestId("count")).toHaveTextContent("");
-    await waitFor(() => expect(status()).toBe("ready"));
-    expect(screen.getByTestId("count")).toHaveTextContent(String(mockDb.equipments.filter((e) => e.status === "RETIRED").length));
+  });
+
+  it("tri comme l'API : par nom croissant, par numéro de série décroissant, et ordre stable à valeur égale", async () => {
+    const byName = [...mockDb.equipments].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1));
+    function Sorted({ query }: { query: EquipmentQuery }) {
+      const r = useEquipments(query);
+      return <p data-testid="first">{r.data?.items[0]?.id ?? ""}</p>;
+    }
+    const { rerender } = render(<Sorted query={{ sortBy: "name", sortOrder: "asc" }} />, { wrapper: ({ children }) => <Wrapper>{children}</Wrapper> });
+    await waitFor(() => expect(screen.getByTestId("first")).toHaveTextContent(byName[0].id));
+    rerender(<Sorted query={{ sortBy: "serialNumber", sortOrder: "desc" }} />);
+    const lastSerial = [...mockDb.equipments].sort((a, b) => (a.serialNumber < b.serialNumber ? 1 : -1))[0];
+    await waitFor(() => expect(screen.getByTestId("first")).toHaveTextContent(lastSerial.id));
   });
 });
 

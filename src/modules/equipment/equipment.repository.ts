@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import type { Db } from "../../db/client";
+import { parseInventoryNumber } from "../../shared/inventory-number";
 import { toSkipTake } from "../../shared/pagination";
 import type {
   CategoryListQuery,
@@ -19,8 +20,19 @@ export const equipmentInclude = {
 export type EquipmentRecord = Prisma.EquipmentGetPayload<{ include: typeof equipmentInclude }>;
 
 /** Filtre commun à la liste paginée et à l'export (le fichier exporté respecte les filtres appliqués). */
-export function equipmentWhere(q: Pick<EquipmentListQuery, "status" | "categoryId" | "supplierId" | "search">): Prisma.EquipmentWhereInput {
+export function equipmentWhere(
+  q: Pick<EquipmentListQuery, "status" | "categoryId" | "supplierId" | "search"> & Partial<Pick<EquipmentListQuery, "createdFrom" | "createdTo">>,
+): Prisma.EquipmentWhereInput {
   return {
+    // Période d'ajout : du début de createdFrom (00:00 UTC) à la fin de createdTo (23:59:59.999 UTC), bornes incluses.
+    ...(q.createdFrom || q.createdTo
+      ? {
+          createdAt: {
+            ...(q.createdFrom ? { gte: new Date(`${q.createdFrom}T00:00:00.000Z`) } : {}),
+            ...(q.createdTo ? { lte: new Date(`${q.createdTo}T23:59:59.999Z`) } : {}),
+          },
+        }
+      : {}),
     ...(q.status ? { status: q.status } : {}),
     ...(q.categoryId ? { categoryId: q.categoryId } : {}),
     ...(q.supplierId ? { supplierId: q.supplierId } : {}),
@@ -29,6 +41,8 @@ export function equipmentWhere(q: Pick<EquipmentListQuery, "status" | "categoryI
           OR: [
             { name: { contains: q.search, mode: "insensitive" } },
             { serialNumber: { contains: q.search, mode: "insensitive" } },
+            // Recherche par numéro d'inventaire : « INV-0042 », « 42 » ou « 0042 ».
+            ...(parseInventoryNumber(q.search) !== null ? [{ inventorySeq: parseInventoryNumber(q.search)! }] : []),
           ],
         }
       : {}),
@@ -47,7 +61,7 @@ export function createEquipmentRepository(db: Db) {
       return { items, total };
     },
 
-    listAll: (q: Pick<EquipmentListQuery, "status" | "categoryId" | "supplierId" | "search">, max: number) =>
+    listAll: (q: Pick<EquipmentListQuery, "status" | "categoryId" | "supplierId" | "search"> & Partial<Pick<EquipmentListQuery, "createdFrom" | "createdTo">>, max: number) =>
       db.equipment.findMany({ where: equipmentWhere(q), include: equipmentInclude, orderBy: { createdAt: "asc" }, take: max }),
     existingSerials: async (serials: string[]) =>
       new Set((await db.equipment.findMany({ where: { serialNumber: { in: serials } }, select: { serialNumber: true } })).map((e) => e.serialNumber)),
@@ -60,6 +74,7 @@ export function createEquipmentRepository(db: Db) {
     findById: (id: string, client: DbOrTx = db) => client.equipment.findUnique({ where: { id }, include: equipmentInclude }),
     findManyByIds: (ids: string[], client: DbOrTx = db) =>
       client.equipment.findMany({ where: { id: { in: ids } }, include: equipmentInclude }),
+    findByInventorySeq: (inventorySeq: number) => db.equipment.findUnique({ where: { inventorySeq }, include: equipmentInclude }),
     findBySerial: (serialNumber: string) => db.equipment.findUnique({ where: { serialNumber } }),
 
     create: (data: Prisma.EquipmentUncheckedCreateInput) => db.equipment.create({ data, include: equipmentInclude }),

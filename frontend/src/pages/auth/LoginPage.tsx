@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { Checkbox } from "../../components/ui/Checkbox";
@@ -7,7 +7,10 @@ import { Input } from "../../components/ui/Input";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { useToast } from "../../components/ui/Toast";
 import { AuthLayout } from "./AuthLayout";
-import { useAuthForm } from "./useAuthForm";
+import { apiErrorToSubmitResult } from "../../lib/apiForm";
+import { useForm } from "../../lib/useForm";
+import { safeReturnPath } from "../../session/access";
+import { useApi, useOptionalSession } from "../../session/SessionProvider";
 import { validateLogin, type LoginField } from "./validation";
 
 const FIELDS: readonly LoginField[] = ["email", "password"];
@@ -18,14 +21,31 @@ const FIELDS: readonly LoginField[] = ["email", "password"];
  */
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { notify } = useToast();
+  const api = useApi();
+  const session = useOptionalSession();
   const [remember, setRemember] = useState(false);
 
-  const form = useAuthForm<LoginField>({
+  const form = useForm<LoginField>({
     fields: FIELDS,
     initial: { email: "", password: "" },
     validate: validateLogin,
-    submit: (values, { forcedError }) => {
+    submit: async (values, { forcedError }) => {
+      // Mode api : vraie connexion. L'erreur « identifiants refusés » est la même quel que soit le compte (comme l'API).
+      if (api && session) {
+        try {
+          await session.login(values.email.trim(), values.password, { remember });
+          return { ok: true };
+        } catch (error) {
+          return apiErrorToSubmitResult<LoginField>(error, {
+            fields: FIELDS,
+            codes: {
+              INVALID_CREDENTIALS: { title: "E-mail ou mot de passe incorrect.", detail: "Vérifiez votre saisie puis réessayez.", clear: ["password"], focus: "password" },
+            },
+          });
+        }
+      }
       if (forcedError) {
         return {
           ok: false,
@@ -44,7 +64,8 @@ export default function LoginPage() {
     },
     onSuccess: () => {
       notify({ title: "Connexion réussie", tone: "success" });
-      navigate("/");
+      // Retour à la page demandée avant la redirection vers la connexion (chemin interne uniquement).
+      navigate(safeReturnPath(params.get("retour")), { replace: true });
     },
   });
 

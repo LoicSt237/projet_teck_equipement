@@ -10,3 +10,4 @@ uploads-test/
 .claude/
 .impeccable/
 *.stackdump
+.env.docker

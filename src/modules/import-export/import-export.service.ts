@@ -293,14 +293,14 @@ export function createImportExportService({ db, equipment, users, assignments, a
 
     // ======================================================================================== Exportation
     async exportEquipment(
-      filters: { status?: string; categoryId?: string; supplierId?: string; search?: string },
+      filters: { status?: string; categoryId?: string; supplierId?: string; search?: string; createdFrom?: string; createdTo?: string },
       format: "xlsx" | "csv",
     ) {
       const items = await equipment.listForExport(filters as never);
       const holders = await assignments.currentAssignees(items.map((e) => e.id));
 
       const columns = [
-        "Nom", "Numéro de série", "Code-barres", "Catégorie", "Fournisseur", "Marque", "Modèle", "Statut", "État",
+        "N° d'inventaire", "Nom", "Numéro de série", "Code-barres", "Catégorie", "Fournisseur", "Marque", "Modèle", "Statut", "État",
         "Emplacement", "Date d'achat", "Prix d'achat", "Fin de garantie", "Mise en service", "Mise hors service",
         "Notes", "Type de bénéficiaire", "Bénéficiaire actuel",
       ];
@@ -308,7 +308,7 @@ export function createImportExportService({ db, equipment, users, assignments, a
       const rows = items.map((e) => {
         const holder = holders.get(e.id);
         return [
-          e.name, e.serialNumber, e.barcode ?? "", e.category.name, e.supplier?.name ?? "", e.brand ?? "", e.model ?? "",
+          e.inventoryNumber, e.name, e.serialNumber, e.barcode ?? "", e.category.name, e.supplier?.name ?? "", e.brand ?? "", e.model ?? "",
           e.status, e.condition, e.location ?? "", day(e.purchaseDate), e.purchasePrice ?? "", day(e.warrantyEndDate),
           day(e.commissionedAt), day(e.decommissionedAt), e.notes ?? "", holder?.type ?? "", holder?.name ?? "",
         ];

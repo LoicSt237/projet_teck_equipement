@@ -14,6 +14,17 @@ export function createAssignmentsRepository(db: Db) {
       db.assignment.count({ where: { status: "ACTIVE", assigneeType: kind, assigneeId: { in: ids } } }),
     countActiveForEquipment: (equipmentId: string) => db.assignment.count({ where: { status: "ACTIVE", equipmentId } }),
 
+    /** Équipements actuellement affectés à l'un de ces bénéficiaires (utilisateurs, postes, départements), sans doublon. */
+    async activeEquipmentIdsOf(groups: { userIds: string[]; positionIds: string[]; departmentIds: string[] }, client: Client = db) {
+      const or: Prisma.AssignmentWhereInput[] = [];
+      if (groups.userIds.length) or.push({ assigneeType: "USER", assigneeId: { in: groups.userIds } });
+      if (groups.positionIds.length) or.push({ assigneeType: "POSITION", assigneeId: { in: groups.positionIds } });
+      if (groups.departmentIds.length) or.push({ assigneeType: "DEPARTMENT", assigneeId: { in: groups.departmentIds } });
+      if (!or.length) return [];
+      const rows = await client.assignment.findMany({ where: { status: "ACTIVE", OR: or }, select: { equipmentId: true } });
+      return [...new Set(rows.map((r) => r.equipmentId))];
+    },
+
     // ----- Lectures
     async list(q: AssignmentListQuery) {
       const where: Prisma.AssignmentWhereInput = {

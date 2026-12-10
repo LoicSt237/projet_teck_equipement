@@ -249,6 +249,38 @@ describe("import / export d'équipements sur une vraie base", () => {
       expect(filtered.text).not.toContain("SN-EXP-2");
     });
 
+    it("respecte la période d'ajout (createdFrom / createdTo), comme la liste", async () => {
+      await importFile(csv("a;PORTABLE;Dell;;1;SN-PER-1;;;;", "b;ECRAN;LG;;1;SN-PER-2;;;;"));
+      await t.db.equipment.updateMany({ where: { serialNumber: "SN-PER-1" }, data: { createdAt: new Date("2026-01-10T12:00:00Z") } });
+      await t.db.equipment.updateMany({ where: { serialNumber: "SN-PER-2" }, data: { createdAt: new Date("2026-05-20T12:00:00Z") } });
+      const early = await t.api.get("/equipments/export?format=csv&createdFrom=2026-01-01&createdTo=2026-01-31").set(bearer(manager.token));
+      expect(early.status).toBe(200);
+      expect(early.text).toContain("SN-PER-1");
+      expect(early.text).not.toContain("SN-PER-2");
+      const late = await t.api.get("/equipments/export?format=csv&createdFrom=2026-05-01").set(bearer(manager.token));
+      expect(late.text).toContain("SN-PER-2");
+      expect(late.text).not.toContain("SN-PER-1");
+    });
+
+    it("refuse une période incohérente ou une date invalide (400)", async () => {
+      const inverted = await t.api.get("/equipments/export?format=csv&createdFrom=2026-03-20&createdTo=2026-03-10").set(bearer(manager.token));
+      expect(inverted.status).toBe(400);
+      expect(inverted.body.error.details).toEqual(expect.arrayContaining([expect.objectContaining({ field: "query.createdTo" })]));
+      expect((await t.api.get("/equipments/export?format=csv&createdFrom=hier").set(bearer(manager.token))).status).toBe(400);
+    });
+
+    it("expose le nom du fichier et le total au navigateur d'une autre origine (CORS)", async () => {
+      await importFile(csv("a;PORTABLE;Dell;;1;SN-CORS-1;;;;"));
+      // Application dédiée avec une origine autorisée : le reste de la suite tourne sans CORS.
+      const cors = buildTestApp(t.db, { CORS_ORIGIN: "http://localhost:5173" });
+      const res = await cors.api.get("/equipments/export?format=csv").set(bearer(manager.token)).set("Origin", "http://localhost:5173");
+      expect(res.headers["x-total-count"]).toBe("1");
+      // Sans en-tête d'exposition, le navigateur masquerait ces deux en-têtes au frontend.
+      const exposed = String(res.headers["access-control-expose-headers"] ?? "").toLowerCase();
+      expect(exposed).toContain("content-disposition");
+      expect(exposed).toContain("x-total-count");
+    });
+
     it("exporte en Excel (archive .xlsx valide)", async () => {
       await importFile(csv("a;PORTABLE;Dell;;1;SN-XLS-1;;;;"));
       const res = await t.api.get("/equipments/export").set(bearer(manager.token)).buffer(true).parse((r, cb) => {

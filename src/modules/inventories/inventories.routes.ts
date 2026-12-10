@@ -5,6 +5,7 @@ import { validate } from "../../shared/validate";
 import {
   addItemsSchema,
   checkItemSchema,
+  ghostsQuery,
   idParams,
   inventoryCreateSchema,
   inventoryListQuery,
@@ -26,7 +27,13 @@ export function createInventoriesRouter(service: InventoriesService, authenticat
   });
 
   router.post("/inventories", authenticate, authorize("inventory:write"), validate({ body: inventoryCreateSchema }), async (req, res) => {
-    ok(res, await service.create(req.body.title, actorOf(req)), 201);
+    ok(res, await service.create(req.body.title, actorOf(req), req.body.departmentId), 201);
+  });
+
+  // Statique : déclarée AVANT « /inventories/:id », sinon « ghosts » serait lu comme un identifiant.
+  router.get("/inventories/ghosts", authenticate, authorize("inventory:read"), validate({ query: ghostsQuery }), async (req, res) => {
+    const { months } = req.query as unknown as { months: number };
+    ok(res, await service.ghosts(months));
   });
 
   router.get("/inventories/:id", authenticate, authorize("inventory:read"), validate({ params: idParams }), async (req, res) => {

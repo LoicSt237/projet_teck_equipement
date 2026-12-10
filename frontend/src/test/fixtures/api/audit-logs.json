@@ -1,0 +1,114 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "a1b98e96-b45a-4247-8698-31db5cd50952",
+      "action": "LOGIN_SUCCEEDED",
+      "entity": "User",
+      "entityId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "auth",
+      "metadata": null,
+      "createdAt": "2026-11-09T16:03:33.997Z"
+    },
+    {
+      "id": "7ed51188-4be2-46e9-9507-e4d9c50fd8f3",
+      "action": "LOGIN_SUCCEEDED",
+      "entity": "User",
+      "entityId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "auth",
+      "metadata": null,
+      "createdAt": "2026-11-09T15:59:37.379Z"
+    },
+    {
+      "id": "6e25dad3-742f-4a43-b148-5e90518456e0",
+      "action": "LOGIN_SUCCEEDED",
+      "entity": "User",
+      "entityId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "auth",
+      "metadata": null,
+      "createdAt": "2026-11-09T15:59:27.944Z"
+    },
+    {
+      "id": "8dd10f5a-9dcc-4bca-917d-eeb9a5ad63ad",
+      "action": "LOGIN_SUCCEEDED",
+      "entity": "User",
+      "entityId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "auth",
+      "metadata": null,
+      "createdAt": "2026-11-09T15:59:18.765Z"
+    },
+    {
+      "id": "4d2423fd-0d92-4a20-837d-f98a8930fb93",
+      "action": "EQUIPMENT_UPDATED",
+      "entity": "Equipment",
+      "entityId": "b8db1e5e-7871-4299-bc49-751c4c273146",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "equipment",
+      "metadata": {
+        "fields": [
+          "status"
+        ]
+      },
+      "createdAt": "2026-11-09T15:59:09.415Z"
+    },
+    {
+      "id": "a6428074-8677-48cf-814f-cfd17adffe98",
+      "action": "EQUIPMENT_UPDATED",
+      "entity": "Equipment",
+      "entityId": "c6f16ba0-6ea9-4c25-810f-bab08334f9a5",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "equipment",
+      "metadata": {
+        "fields": [
+          "status"
+        ]
+      },
+      "createdAt": "2026-11-09T15:59:09.366Z"
+    },
+    {
+      "id": "bd507602-8043-4e9c-b688-6541c77b0210",
+      "action": "ASSIGNMENT_RETURNED",
+      "entity": "Assignment",
+      "entityId": "67f7853b-a567-4fc9-8699-0f1fb87667f3",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "assignments",
+      "metadata": {
+        "condition": "GOOD",
+        "equipmentId": "c6f16ba0-6ea9-4c25-810f-bab08334f9a5"
+      },
+      "createdAt": "2026-11-09T15:59:09.305Z"
+    },
+    {
+      "id": "9b8758ba-a2b8-4ee0-a234-e5fc2f21323a",
+      "action": "EQUIPMENT_UPDATED",
+      "entity": "Equipment",
+      "entityId": "021cb27c-9c9b-49d2-be08-1a198624a46c",
+      "actorId": "f270fb0c-f28f-4971-879f-be09e318f96f",
+      "actorName": "Awa Diallo",
+      "module": "equipment",
+      "metadata": {
+        "fields": [
+          "status"
+        ]
+      },
+      "createdAt": "2026-11-09T15:59:09.251Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 8,
+    "total": 82,
+    "totalPages": 11
+  }
+}

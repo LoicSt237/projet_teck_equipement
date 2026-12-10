@@ -1,7 +1,7 @@
 name: CI
 
-# Vérifie chaque push et chaque pull request. Render ne déploie automatiquement (autoDeployTrigger: checksPass)
-# que lorsque ce workflow est vert.
+# Vérifie chaque push et chaque pull request. Les déploiements en production (Google Cloud Run et Vercel)
+# sont déclenchés uniquement lorsque ce workflow est vert.
 on:
   push:
     branches: [main]
@@ -84,9 +84,9 @@ jobs:
 
   # Frontend : indépendant du backend (aucune base de données requise).
   frontend:
-    name: Frontend — lint, types, tests, build
+    name: Frontend — lint, types, tests, build, bout en bout
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: frontend
@@ -114,3 +114,8 @@ jobs:
 
       - name: Compilation
         run: npm run build
+
+      # 120 contrôles « aucun défilement horizontal » (20 écrans × 3 largeurs × 2 thèmes) et 80 audits d'accessibilité axe.
+      # Utilise le Chrome préinstallé sur le runner et la version compilée à l'étape précédente.
+      - name: Tests de bout en bout (débordement et accessibilité)
+        run: npm run test:e2e

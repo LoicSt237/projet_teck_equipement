@@ -1,0 +1,192 @@
+{
+  "success": true,
+  "data": [
+    {
+      "assignmentId": "7e53328b-b473-4807-81ef-2cb4d9579ee9",
+      "equipmentId": "962826e7-7198-4941-aeab-157152ae02a9",
+      "equipmentName": "Commutateur Cisco 60",
+      "serialNumber": "DEMO-0060",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-10-04T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "7fe5afb3-0012-4d6a-b2dc-5dc9948940cf",
+      "equipmentId": "c2571ed3-e55c-4b7c-bbc4-f689608b20d4",
+      "equipmentName": "Portable HP EliteBook 57",
+      "serialNumber": "DEMO-0057",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-09-07T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "2b709ceb-a16c-4375-a9e6-7ce4f3c553a6",
+      "equipmentId": "148ca268-b826-470d-b328-5b1e6ce21a83",
+      "equipmentName": "Téléphone Poly 54",
+      "serialNumber": "DEMO-0054",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-08-11T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "d12cefc2-4cdc-469c-98d8-1971a3b2592a",
+      "equipmentId": "e7194055-4ad0-4559-9a59-aae979c15dfb",
+      "equipmentName": "Clavier Logitech 48",
+      "serialNumber": "DEMO-0048",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-06-18T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "32cba587-48bc-453e-93c7-e2d637c32201",
+      "equipmentId": "176f893a-ec73-4b67-8d02-86ca80877226",
+      "equipmentName": "Serveur PowerEdge 45",
+      "serialNumber": "DEMO-0045",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-05-22T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "1126e792-dbe2-46ad-bb5b-b23f4e266f0f",
+      "equipmentId": "7ba774cb-37d7-4a75-948b-10520b38df22",
+      "equipmentName": "Portable Dell Latitude 42",
+      "serialNumber": "DEMO-0042",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-04-25T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "e4f168a4-1d2e-4ae4-a6a0-563bc8c2905e",
+      "equipmentId": "afe8697e-b35b-45e3-b89a-7749b4a346fe",
+      "equipmentName": "Portable HP EliteBook 36",
+      "serialNumber": "DEMO-0036",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-03-02T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "0c9da952-1b35-43b5-bbfa-f7b9756641c4",
+      "equipmentId": "969af0a9-c8ef-45dc-9dea-88c147bd598f",
+      "equipmentName": "Écran Dell UltraSharp 30",
+      "serialNumber": "DEMO-0030",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2026-01-07T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "5885816f-5e0f-49d2-9486-7bdf0ade4a92",
+      "equipmentId": "058a2d58-b62a-4d34-a775-a752890dfb18",
+      "equipmentName": "Clavier Logitech 27",
+      "serialNumber": "DEMO-0027",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-12-11T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "7f36624c-42f0-4ea7-9063-bb688e5a0ff2",
+      "equipmentId": "b533feab-a198-427c-a148-952f6cc2c709",
+      "equipmentName": "Serveur PowerEdge 24",
+      "serialNumber": "DEMO-0024",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-11-14T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "11d9f3ff-4092-4f89-ad7c-d3f3f7aee5c6",
+      "equipmentId": "7689fcec-abaf-4d00-93f1-6b2f5c54edca",
+      "equipmentName": "Portable Dell Latitude 21",
+      "serialNumber": "DEMO-0021",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-10-18T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "d9a74706-ea7e-4d7c-b9cd-db8d2d93d111",
+      "equipmentId": "1f2e1f0d-115b-4b75-850e-990a55e93978",
+      "equipmentName": "Commutateur Cisco 18",
+      "serialNumber": "DEMO-0018",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-09-21T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "04af95c9-b723-4fe7-bd3c-3b0859a92807",
+      "equipmentId": "711e498f-8dc0-4da3-b13c-b21476ded682",
+      "equipmentName": "Portable HP EliteBook 15",
+      "serialNumber": "DEMO-0015",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-08-25T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "bd4b35bb-933b-4da4-852d-f918caf95fa6",
+      "equipmentId": "d845a9ca-136a-4a19-ad49-945c1c5c0c16",
+      "equipmentName": "Téléphone Poly 12",
+      "serialNumber": "DEMO-0012",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-07-29T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "8bf2164a-c346-4a0a-9bc9-a081cc7885ec",
+      "equipmentId": "3bea8cf9-e48d-4ff5-9315-8d4d374fed18",
+      "equipmentName": "Écran Dell UltraSharp 09",
+      "serialNumber": "DEMO-0009",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-07-02T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "ce6b6064-5bc3-43fa-9356-f106deacae50",
+      "equipmentId": "1d0960c5-30b2-4e97-a881-783efe8ee84f",
+      "equipmentName": "Clavier Logitech 06",
+      "serialNumber": "DEMO-0006",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-06-05T00:00:00.000Z",
+      "expectedReturnAt": null
+    },
+    {
+      "assignmentId": "a5b6e87f-56c7-4d10-965b-bc34bc3bbca9",
+      "equipmentId": "dc2037b2-0864-41ed-8b8d-5b875eb9e2d8",
+      "equipmentName": "Serveur PowerEdge 03",
+      "serialNumber": "DEMO-0003",
+      "assigneeType": "USER",
+      "assigneeId": "ac14559c-42d7-4ed7-8c56-6973ea600100",
+      "assigneeName": "Samuel Mensah",
+      "assignedAt": "2025-05-09T00:00:00.000Z",
+      "expectedReturnAt": null
+    }
+  ]
+}
