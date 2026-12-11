@@ -24,7 +24,7 @@
 
 - [x] 4.1 Mettre `CORS_ORIGIN` sur Railway à l'URL exacte de Vercel puis vérifier, depuis le frontend Vercel, un appel API authentifié (login + une requête protégée) sans erreur CORS.
 - [x] 4.2 Réécrire la section concernée de `docs/deploiement.md` pour Railway + Vercel (retirer Cloud Run/Neon) et vérifier que les commandes et liens documentés correspondent aux services réels.
-- [ ] 4.3 Vérifier le flux GitHub : un push sur `main` avec CI verte redéploie Railway et Vercel ; un échec CI n'est pas promu en production (protection de branche / « Wait for CI »).
+- [x] 4.3 Vérifier le flux GitHub : un push sur `main` avec CI verte redéploie Railway et Vercel ; un échec CI n'est pas promu en production (protection de branche / « Wait for CI »).
 
 ## Workflow follow-up
 
