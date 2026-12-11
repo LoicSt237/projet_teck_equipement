@@ -38,12 +38,12 @@ COPY --chown=node:node prisma ./prisma
 COPY --chown=node:node package.json ./
 COPY --chown=node:node scripts/start.sh ./scripts/start.sh
 
-# Dossier d'envoi en mode disque local (éphémère sur Render : la production utilise STORAGE_DRIVER=s3).
+# Dossier d'envoi en mode disque local (éphémère sur Railway : la production utilise STORAGE_DRIVER=s3).
 RUN mkdir -p /app/uploads && chown node:node /app/uploads
 
 USER node
 
-# Render fournit PORT ; 3000 par défaut en local.
+# Railway fournit PORT ; 3000 par défaut en local.
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

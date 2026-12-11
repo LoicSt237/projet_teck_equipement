@@ -52,7 +52,7 @@ Renseigner dans l'onglet *Variables* du service API :
 | Clé | Valeur |
 |---|---|
 | `NODE_ENV` | `production` |
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (référence au plugin PostgreSQL) |
+| `DATABASE_URL` | `${{teck-equipement-db.DATABASE_URL}}` (référence au plugin PostgreSQL) |
 | `JWT_SECRET` | une longue chaîne aléatoire (≥ 16 caractères), par exemple `openssl rand -hex 32` |
 | `CORS_ORIGIN` | l'URL exacte de Vercel (jamais `*`) |
 | `TRUST_PROXY` | `1` (lit l'IP réelle du client derrière le proxy Railway) |
@@ -118,7 +118,7 @@ Après le premier déploiement, revenir sur Railway et mettre `CORS_ORIGIN` à l
 | Variable | Où | Origine | Rôle |
 |---|---|---|---|
 | `NODE_ENV` | Railway | fixée à `production` | active les contrôles stricts (CORS obligatoire) |
-| `DATABASE_URL` | Railway | **référence** `${{Postgres.DATABASE_URL}}` | connexion PostgreSQL ; utilisée aussi par les migrations |
+| `DATABASE_URL` | Railway | **référence** `${{teck-equipement-db.DATABASE_URL}}` | connexion PostgreSQL ; utilisée aussi par les migrations |
 | `JWT_SECRET` | Railway | **à générer** | signature des jetons d'accès ; l'API refuse de démarrer sans |
 | `CORS_ORIGIN` | Railway | à saisir | origine exacte du frontend (plusieurs origines : séparées par des virgules) |
 | `TRUST_PROXY` | Railway | `1` | lit l'IP réelle du client derrière le proxy Railway |
@@ -188,7 +188,7 @@ vercel --prod
 | Symptôme | Cause probable |
 |---|---|
 | Le service ne démarre pas, journal « Configuration invalide — X » | variable `X` manquante ou invalide (voir §7) |
-| Journal `P1001: Can't reach database server` | `DATABASE_URL` incorrecte ou base pas encore prête ; vérifier la référence `${{Postgres.DATABASE_URL}}` et la connectivité dans le même projet Railway |
+| Journal `P1001: Can't reach database server` | `DATABASE_URL` incorrecte ou base pas encore prête ; vérifier la référence `${{teck-equipement-db.DATABASE_URL}}` et la connectivité dans le même projet Railway |
 | Le navigateur bloque les appels (CORS) | `CORS_ORIGIN` différent de l'origine exacte du frontend (schéma et domaine compris) |
 | `429` en cascade pour tous les clients | `TRUST_PROXY` absent : tous les clients partagent l'IP du proxy |
 | Images perdues après redéploiement | `STORAGE_DRIVER` n'est pas `s3`, ou bucket mal configuré |

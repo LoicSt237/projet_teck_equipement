@@ -33,7 +33,7 @@ Le plan précédent ciblait Cloud Run ; il est abandonné (voir `proposal.md - W
    - *Alternative écartée* : Nixpacks sans Dockerfile — perdrait la contrôle de `start.sh` et de `prisma migrate deploy`.
 
 3. **PostgreSQL via le plugin Railway**
-   - *Choix* : ajouter la base PostgreSQL Railway et exposer `${{Postgres.DATABASE_URL}}` au service ; viser une URL avec `sslmode=require`.
+   - *Choix* : ajouter la base PostgreSQL Railway et exposer `${{teck-equipement-db.DATABASE_URL}}` au service ; viser une URL avec `sslmode=require`.
    - *Rationale* : base managée dans le même projet que l'API, sans provisionnement externe.
    - *Alternative écartée* : Neon/Supabase — possible, mais ajoute un fournisseur et des credentials supplémentaires.
 

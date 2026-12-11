@@ -8,7 +8,7 @@ Le choix du fournisseur est une affaire de configuration, pas de code.
 | `local` | développement, tests | disque local (`UPLOAD_DIR`), servi sous `/uploads` |
 | `s3` | production | stockage objet compatible S3 |
 
-Sur Render (plan gratuit), le disque est **éphémère** : sans `STORAGE_DRIVER=s3`, les images disparaissent à
+Sur Railway, le disque du conteneur est **éphémère** : sans `STORAGE_DRIVER=s3`, les images disparaissent à
 chaque redéploiement ou redémarrage.
 
 ## Variables du mode `s3`

@@ -141,7 +141,7 @@ cloudflared tunnel --url http://localhost:3000     # → https://aaaa.trycloudfl
 
 ### C. Version déployée (la plus fidèle)
 
-Une fois l'application déployée sur Render (voir « Déploiement »), elle est en HTTPS : ouvrir son adresse sur le téléphone, rien d'autre à configurer. C'est le seul moyen de contrôler vraiment les en-têtes de production (`/sw.js` sans cache, caméra autorisée).
+Une fois l'application déployée sur Vercel (frontend) et Railway (API) (voir « Déploiement »), elle est en HTTPS : ouvrir son adresse sur le téléphone, rien d'autre à configurer. C'est le seul moyen de contrôler vraiment les en-têtes de production (`/sw.js` sans cache, caméra autorisée).
 
 ### Que faire ensuite sur le téléphone
 

@@ -9,7 +9,7 @@
 ## 2. Déploiement du backend sur Railway
 
 - [ ] 2.1 Créer le projet Railway connecté au dépôt GitHub (Root Directory `/`, build Dockerfile), ajouter le plugin PostgreSQL et vérifier que le service se construit sans erreur.
-- [ ] 2.2 Renseigner les variables du service (`NODE_ENV=production`, `JWT_SECRET` ≥ 16 caractères, `TRUST_PROXY=1`, `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, `STORAGE_DRIVER=s3` + `S3_*`) et vérifier que l'API démarre sans erreur de configuration.
+- [ ] 2.2 Renseigner les variables du service (`NODE_ENV=production`, `JWT_SECRET` ≥ 16 caractères, `TRUST_PROXY=1`, `DATABASE_URL` = `${{teck-equipement-db.DATABASE_URL}}`, `STORAGE_DRIVER=s3` + `S3_*`) et vérifier que l'API démarre sans erreur de configuration.
 - [ ] 2.3 Déployer et vérifier que `scripts/start.sh` applique les migrations puis que `GET https://<service>.up.railway.app/health` répond `200 {"status":"ok"}`.
 - [ ] 2.4 Amorcer le premier administrateur (`npm run db:bootstrap:prod` avec `ADMIN_EMAIL`/`ADMIN_PASSWORD`) et vérifier un `POST /auth/login` réussi sur l'URL Railway.
 - [ ] 2.5 Téléverser une image et vérifier qu'elle reste accessible après un redéploiement du service (stockage S3 persistant).
