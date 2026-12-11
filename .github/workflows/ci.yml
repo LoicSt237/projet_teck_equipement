@@ -1,6 +1,6 @@
 name: CI
 
-# Vérifie chaque push et chaque pull request. Les déploiements en production (Google Cloud Run et Vercel)
+# Vérifie chaque push et chaque pull request. Les déploiements en production (Railway et Vercel)
 # sont déclenchés uniquement lorsque ce workflow est vert.
 on:
   push:
