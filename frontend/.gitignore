@@ -9,3 +9,5 @@ dist-api
 .env
 .env.*.local
 .e2e-media
+
+.vercel
